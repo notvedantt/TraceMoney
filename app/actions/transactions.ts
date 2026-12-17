@@ -1,26 +1,33 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { parseEntry } from '@/lib/ledger'
 import { revalidatePath } from 'next/cache'
 
-export async function updateTransaction(id: string, categoryId: number | null, note: string | null) {
+export async function changeTransaction(id: string | null, form: FormData | 'delete') {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { error: 'Not authenticated' }
+  if (!user) return 'Sign in again to change transactions.'
+  const table = supabase.from('transactions')
+  const entry = form instanceof FormData ? parseEntry(form) : null
+  if (form !== 'delete' && !entry) return 'Check the merchant, date, amount and other fields.'
+  if (!entry && !id) return 'Select a transaction first.'
 
-  const { error } = await supabase
-    .from('transactions')
-    .update({ 
-      category_id: categoryId,
-      note: note
-    })
-    .eq('id', id)
-    .eq('user_id', user.id)
-
-  if (error) return { error: error.message }
-  
+  // An imported timestamp no longer describes the event after a date correction.
+  let clearTime = false
+  if (entry && id) {
+    const { data } = await table.select('date').eq('id', id).eq('user_id', user.id).single()
+    if (!data) return 'Transaction unavailable. Refresh the list and try again.'
+    clearTime = data.date !== entry.date
+  }
+  const query = entry
+    ? id
+      ? table.update(clearTime ? { ...entry, transaction_at: null } : entry).eq('id', id).eq('user_id', user.id)
+      : table.insert({ ...entry, user_id: user.id })
+    : table.delete().eq('id', id).eq('user_id', user.id)
+  const { error } = await query.select('id').single()
+  if (error) return 'Could not apply this change. Refresh the list and try again.'
   revalidatePath('/transactions')
   revalidatePath('/dashboard')
-  
-  return { success: true }
+  return null
 }
