@@ -112,7 +112,7 @@ export default function TransactionDataTable({ transactions, categories, sources
             }}>Reset</button>
           </div>
           {/* Dropdowns */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
               <select 
                 className="appearance-none pl-3 pr-8 py-2 bg-white border border-[#c3c6d7] rounded-lg text-[#091c32] hover:bg-[#f3f3fe] focus:border-[#2563eb] focus:ring-[2px] focus:ring-[#2563eb]/15 outline-none transition-colors font-medium text-[14px] cursor-pointer"
@@ -204,11 +204,11 @@ export default function TransactionDataTable({ transactions, categories, sources
         
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="p-4 border-t border-[#e1e2ed] flex flex-col sm:flex-row items-center justify-between bg-white rounded-b-xl gap-4">
+          <div className="p-4 border-t border-[#e1e2ed] flex flex-col xl:flex-row items-center justify-between bg-white rounded-b-xl gap-4">
             <span className="text-[#737686] text-[14px] font-medium">
               Showing {(currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, filteredTransactions.length)} of {filteredTransactions.length} entries
             </span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-0 sm:gap-1.5">
               <button 
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage(p => p - 1)}
