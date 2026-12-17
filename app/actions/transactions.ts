@@ -29,5 +29,6 @@ export async function changeTransaction(id: string | null, form: FormData | 'del
   if (error) return 'Could not apply this change. Refresh the list and try again.'
   revalidatePath('/transactions')
   revalidatePath('/dashboard')
+  revalidatePath('/budgets')
   return null
 }
