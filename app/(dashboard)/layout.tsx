@@ -89,12 +89,12 @@ export default function DashboardLayout({
         {/* TopNavBar */}
         <header className="bg-cream/80 backdrop-blur-md sticky top-0 z-10 flex justify-between items-center w-full h-16 px-8 border-b border-cream-border">
           <div className="flex items-center gap-6">
-            <h2 className="font-bold text-navy text-xl">Dashboard</h2>
-            <nav className="hidden md:flex gap-6 mt-1">
+            <h2 className="font-bold text-navy text-xl">{navLinks.find(link => pathname.startsWith(link.href))?.label}</h2>
+            {pathname === '/dashboard' && <nav className="hidden md:flex gap-6 mt-1">
               <Link href="#" className="text-brand font-bold border-b-2 border-brand pb-1 text-[15px]">
                 Current Month
               </Link>
-            </nav>
+            </nav>}
           </div>
           <div className="flex items-center gap-4">
             <button className="text-gray-400 hover:text-navy transition-colors duration-200 active:scale-95">

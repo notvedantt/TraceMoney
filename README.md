@@ -6,7 +6,7 @@
 **Every rupee, finally explained.**
 
 TraceMoney is a personal finance tracker for Indian spending and income.
-The dashboard and transaction list use Supabase. Analytics, budgets and Ask
+The dashboard, transactions and budgets use Supabase. Analytics and Ask
 currently show example interfaces. The ML service and imports are planned.
 
 </div>
@@ -162,7 +162,7 @@ Report correctness, prompt tokens, calls, latency and cache hits separately.
 - [ ] Import page (manual + SMS + CSV)
 - [ ] Ask TraceMoney — Gemini RAG
 - [ ] Analytics page — live data
-- [ ] Budgets page — CRUD
+- [x] Budgets page — CRUD
 - [ ] WhatsApp bot (Twilio)
 - [ ] Demo mode
 - [ ] Deploy to Vercel + Railway
