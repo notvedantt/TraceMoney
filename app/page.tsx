@@ -86,11 +86,11 @@ function DashboardMockup({ variant = 'hero' }: { variant?: 'hero' | 'showcase' }
         <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
         <div className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
         <div className="w-2.5 h-2.5 rounded-full bg-green-400" />
-        <span className="text-xs text-gray-400 ml-2">tracemoney.app/dashboard</span>
+        <span className="text-xs text-gray-400 ml-2">Sample dashboard</span>
       </div>
 
       <div className="flex">
-        <div className={`${isShowcase ? 'w-36' : 'w-28'} bg-navy p-3 flex flex-col gap-1`}>
+        <div className={`${isShowcase ? 'w-36' : 'w-28'} bg-navy p-3 hidden lg:flex flex-col gap-1`}>
           <div className="text-white text-xs font-bold mb-3 px-1">TraceMoney</div>
           {sidebarItems.map((item, i) => (
             <div
@@ -114,11 +114,11 @@ function DashboardMockup({ variant = 'hero' }: { variant?: 'hero' | 'showcase' }
             ))}
           </div>
 
-          <div className="grid grid-cols-5 gap-2">
-            <div className="col-span-2 bg-white rounded-lg p-3 border border-cream-border flex items-center justify-center">
+          <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            <div className="hidden sm:flex sm:col-span-2 bg-white rounded-lg p-3 border border-cream-border items-center justify-center">
               <DonutChart size={isShowcase ? 'lg' : 'sm'} />
             </div>
-            <div className="col-span-3 bg-white rounded-lg border border-cream-border overflow-hidden">
+            <div className="sm:col-span-3 bg-white rounded-lg border border-cream-border overflow-hidden">
               <div className="text-[9px] font-semibold text-gray-400 px-3 py-2 border-b border-cream-border uppercase tracking-wide">
                 Recent
               </div>
@@ -193,40 +193,40 @@ const features = [
   {
     icon: <Zap className="w-5 h-5 text-brand" />,
     title: 'Unified view',
-    desc: 'Every transaction from every source — GPay, PhonePe, HDFC, Paytm — in a single clean feed.',
+    desc: 'Search your entries by merchant, date and category.',
   },
   {
     icon: <Sparkles className="w-5 h-5 text-brand" />,
-    title: 'AI categorisation',
-    desc: "Raw codes like UPI/SWIGGY*388389 become 'Food delivery · Swiggy · ₹342' automatically.",
+    title: 'Monthly budgets',
+    desc: "Set a limit for each category and see how much remains.",
   },
   {
     icon: <MessageCircle className="w-5 h-5 text-brand" />,
-    title: 'Ask anything',
-    desc: "Type 'how much did I spend on food this month?' — get a plain rupee answer in seconds.",
+    title: 'Spending insights',
+    desc: "Compare monthly spending and explore your top merchants.",
   },
   {
     icon: <RefreshCw className="w-5 h-5 text-brand" />,
-    title: 'Subscription tracker',
-    desc: 'See every recurring charge, total monthly burn, and next charge date — all in one place.',
+    title: 'Recurring expenses',
+    desc: 'Mark repeat payments and review their monthly total.',
   },
 ]
 
 const steps = [
   {
     number: '1',
-    title: 'Connect your accounts',
-    desc: "Securely link via RBI's Account Aggregator framework. Takes 30 seconds. No bank password needed.",
+    title: 'Create an account',
+    desc: "Sign up with your email address.",
   },
   {
     number: '2',
-    title: 'We categorise everything',
-    desc: 'AI reads every transaction and labels it in plain English. Swiggy, Zomato, Amazon — all sorted automatically.',
+    title: 'Record your payments',
+    desc: 'Enter a merchant, date and amount, then choose a category.',
   },
   {
     number: '3',
-    title: 'Ask anything',
-    desc: 'Beautiful dashboard, plain language answers, and WhatsApp access. Your money, finally clear.',
+    title: 'Spending insights',
+    desc: 'Use the dashboard to review spending and adjust your budgets.',
   },
 ]
 
@@ -251,11 +251,8 @@ export default function Home() {
             <span className="text-navy font-bold text-lg tracking-tight">TraceMoney</span>
           </div>
           <div className="flex items-center gap-3">
-            <button className="px-4 py-2 text-sm font-medium text-navy border border-navy rounded-lg hover:bg-cream transition-colors duration-150 ease-in-out">
+            <Link href="/login" className="px-4 py-2 text-sm font-medium text-white bg-brand rounded-lg hover:bg-brand-hover">
               Sign in
-            </button>
-            <Link href="/dashboard" className="px-4 py-2 text-sm font-medium text-white bg-brand rounded-lg hover:bg-brand-hover transition-colors duration-150 ease-in-out">
-              Try Demo
             </Link>
           </div>
         </div>
@@ -265,26 +262,26 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-6 py-16 w-full">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <div>
-              <p className="text-xs font-semibold tracking-widest text-brand uppercase mb-4">AI-POWERED FINANCE TRACKER</p>
-              <h1 className="text-4xl md:text-6xl font-bold text-white leading-tight tracking-tight">
+              <p className="text-xs font-semibold tracking-widest text-brand uppercase mb-4">PERSONAL FINANCE TRACKER</p>
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight tracking-tight">
                 Every rupee,
                 <br />
                 finally explained.
               </h1>
               <p className="text-lg text-navy-muted leading-relaxed max-w-md mt-6">
-                TraceMoney connects all your UPI apps, cards and wallets — and shows you exactly where your money went, in plain language.
+                Track payments, set monthly limits and see where your money goes.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href="/dashboard" className="bg-brand text-white px-6 py-3 rounded-lg font-semibold hover:bg-brand-hover transition-colors duration-150 ease-in-out">
-                  Try the demo →
+                  Open dashboard →
                 </Link>
-                <button className="border border-white/40 text-white px-6 py-3 rounded-lg font-medium hover:bg-white/10 transition-colors duration-150 ease-in-out">
+                <a href="#how-it-works" className="border border-white/40 text-white px-6 py-3 rounded-lg font-medium hover:bg-white/10 transition-colors duration-150 ease-in-out">
                   See how it works
-                </button>
+                </a>
               </div>
               <p className="text-sm text-navy-muted flex items-center gap-2 mt-6">
                 <Shield className="w-4 h-4 text-brand flex-shrink-0" />
-                No bank credentials · RBI AA Framework · Free to try
+                No bank credentials required
               </p>
             </div>
             <div className="flex justify-center md:justify-end scale-[0.85] md:scale-100 origin-center">
@@ -351,7 +348,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-cream grain py-24">
+      <section id="how-it-works" className="scroll-mt-16 bg-cream grain py-24">
         <div className="max-w-6xl mx-auto px-6">
           <p className="text-xs font-semibold tracking-widest text-brand uppercase text-center mb-4">HOW IT WORKS</p>
           <h2 className="text-4xl font-bold text-navy text-center tracking-tight mb-4">Three steps, then you&apos;re done</h2>
@@ -377,9 +374,9 @@ export default function Home() {
         <div className="max-w-4xl mx-auto px-6">
           <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-0 md:divide-x divide-cream-border">
             {[
-              { icon: <Shield className="w-4 h-4 text-brand" />, label: 'RBI AA Framework', desc: 'Compliant & secure' },
-              { icon: <Lock className="w-4 h-4 text-brand" />, label: 'No bank credentials', desc: 'We never store passwords' },
-              { icon: <CheckCircle className="w-4 h-4 text-brand" />, label: 'Consent-based access', desc: 'You control your data' },
+              { icon: <Shield className="w-4 h-4 text-brand" />, label: 'Personal ledger', desc: 'Separate accounts' },
+              { icon: <Lock className="w-4 h-4 text-brand" />, label: 'No bank credentials', desc: 'Enter payments manually' },
+              { icon: <CheckCircle className="w-4 h-4 text-brand" />, label: 'CSV export', desc: 'Download filtered records' },
             ].map((item) => (
               <div key={item.label} className="flex items-center gap-3 px-0 md:px-10 py-2">
                 <div className="w-8 h-8 bg-brand-light rounded-lg flex items-center justify-center flex-shrink-0">{item.icon}</div>
@@ -396,11 +393,11 @@ export default function Home() {
       <section className="bg-navy grain py-24">
         <div className="max-w-3xl mx-auto px-6 text-center">
           <h2 className="text-4xl font-bold text-white tracking-tight mb-4">Ready to see where your money goes?</h2>
-          <p className="text-navy-muted text-lg mb-10">Join thousands of Indians who finally understand their spending.</p>
+          <p className="text-navy-muted text-lg mb-10">Start with one transaction and build your monthly spending picture.</p>
           <Link href="/dashboard" className="inline-block px-8 py-4 bg-brand text-white font-semibold text-lg rounded-xl hover:bg-brand-hover transition-colors duration-150 ease-in-out shadow-lg shadow-brand/30">
-            Try the demo →
+            Open dashboard →
           </Link>
-          <p className="text-navy-muted text-sm mt-4">Takes 30 seconds · No credit card required</p>
+          <p className="text-navy-muted text-sm mt-4">No credit card required</p>
         </div>
 
         <div className="max-w-6xl mx-auto px-6 mt-20 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
@@ -408,15 +405,7 @@ export default function Home() {
             <div className="w-6 h-6 bg-brand rounded-md flex items-center justify-center text-white text-xs font-bold">₹</div>
             <span className="text-white font-semibold text-sm">TraceMoney</span>
           </div>
-          <p className="text-navy-muted text-xs">Â© 2026 TraceMoney Technologies</p>
-          <div className="flex gap-6 text-navy-muted text-xs">
-            <a href="#" className="hover:text-white transition-colors duration-150 ease-in-out">
-              Privacy Policy
-            </a>
-            <a href="#" className="hover:text-white transition-colors duration-150 ease-in-out">
-              Terms of Service
-            </a>
-          </div>
+          <p className="text-navy-muted text-xs">© 2026 TraceMoney Technologies</p>
         </div>
       </section>
     </main>
