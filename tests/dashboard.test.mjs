@@ -28,3 +28,9 @@ test('dashboard prioritizes exact overspends and offers useful empty states', ()
   assert.equal(spendingTip([], 0, 0).route, 'transactions')
   assert.equal(spendingTip([], 500, 100).route, 'analytics')
 })
+
+test('Indian currency uses paise precision for fractional amounts', async () => {
+  const { money } = await import('../lib/money.ts')
+  assert.equal(money(2450), '₹24.50')
+  assert.equal(money(12345600), '₹1,23,456')
+})

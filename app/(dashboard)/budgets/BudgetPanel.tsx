@@ -1,13 +1,12 @@
 'use client'
 
+import { money } from '@/lib/money'
 import { useRef, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { Pencil, Plus, X } from 'lucide-react'
 import { changeBudget } from '@/app/actions/budgets'
 import { progress, type Budget, type Category } from '@/lib/budgets'
 
-const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0 })
-const money = (paise: number) => currency.format(paise / 100)
 const primary = 'flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-white font-semibold disabled:opacity-50'
 
 export default function BudgetPanel({ month, categories, budgets, spending }: {
