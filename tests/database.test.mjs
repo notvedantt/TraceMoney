@@ -47,6 +47,11 @@ test('fresh schema, annual ledger and user isolation', async t => {
     assert.equal(report.recurring.reduce((sum, r) => sum+r.amount, 0), 1889800)
   })
   await db.exec(`set request.jwt.claim.sub = '${other}'`)
+  await t.test('profile changes only affect the authenticated user', async () => {
+    assert.deepEqual(await rows(`update profiles set full_name='Wrong user' where id='${owner}' returning id`), [])
+    assert.deepEqual(await rows("update profiles set full_name='Demo' returning id"), [{id:other}])
+    assert.deepEqual(await rows('select id, full_name from profiles'), [{id:other, full_name:'Demo'}])
+  })
   for (const table of ['transactions','payment_sources','budgets']) {
     assert.deepEqual(await rows('select * from ' + table), [])
   }

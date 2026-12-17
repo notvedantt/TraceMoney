@@ -36,7 +36,8 @@ export async function updateSession(request: NextRequest) {
                            request.nextUrl.pathname.startsWith('/transactions') ||
                            request.nextUrl.pathname.startsWith('/analytics') ||
                            request.nextUrl.pathname.startsWith('/budgets') ||
-                           request.nextUrl.pathname.startsWith('/ask')
+                           request.nextUrl.pathname.startsWith('/ask') ||
+                           request.nextUrl.pathname.startsWith('/profile')
 
   const isAuthRoute = request.nextUrl.pathname.startsWith('/login')
 
