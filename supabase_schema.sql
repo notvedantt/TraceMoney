@@ -21,7 +21,7 @@ begin
   values (new.id, new.raw_user_meta_data->>'full_name');
   return new;
 end;
-$$ language plpgsql security definer;
+$$ language plpgsql security definer set search_path = '';
 
 create trigger on_auth_user_created
   after insert on auth.users
@@ -56,12 +56,13 @@ insert into public.categories (name, icon, color) values
 -- ── 3. PAYMENT SOURCES ───────────────────────────────────────
 create table public.payment_sources (
   id          serial primary key,
-  user_id     uuid references public.profiles(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
   name        text not null,                  -- "GPay", "HDFC Credit Card"
   type        text not null                   -- 'upi' | 'card' | 'wallet' | 'netbanking'
     check (type in ('upi', 'card', 'wallet', 'netbanking')),
   last_four   text,                           -- last 4 digits for cards
   is_active   boolean default true,
+  unique(user_id, id),
   created_at  timestamptz default now()
 );
 
@@ -69,16 +70,18 @@ create table public.payment_sources (
 -- ── 4. TRANSACTIONS (core table) ─────────────────────────────
 create table public.transactions (
   id              uuid primary key default gen_random_uuid(),
-  user_id         uuid references public.profiles(id) on delete cascade,
-  amount          numeric(12, 2) not null,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  amount numeric(12, 2) not null check (amount > 0),
   type            text not null               -- 'debit' | 'credit'
     check (type in ('debit', 'credit')),
   category_id     int references public.categories(id),
-  payment_source_id int references public.payment_sources(id),
+  payment_source_id int,
+  foreign key (user_id, payment_source_id) references public.payment_sources(user_id, id),
   merchant        text,                       -- "Swiggy", "Amazon"
   raw_description text,                       -- original SMS/AA text
   note            text,                       -- user-added note
   date            date not null,
+  transaction_at  timestamptz,
   is_recurring    boolean default false,
   ai_categorised  boolean default false,      -- was category set by AI?
   created_at      timestamptz default now()
@@ -99,9 +102,9 @@ create index idx_transactions_recurring
 -- ── 5. BUDGETS ───────────────────────────────────────────────
 create table public.budgets (
   id            serial primary key,
-  user_id       uuid references public.profiles(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
   category_id   int references public.categories(id),
-  amount        numeric(12, 2) not null,      -- monthly limit
+  amount numeric(12, 2) not null check (amount > 0),      -- monthly limit
   month         date not null,                -- first day of the month
   created_at    timestamptz default now(),
   unique(user_id, category_id, month)
@@ -111,7 +114,7 @@ create table public.budgets (
 -- ── 6. INSIGHTS (AI-generated, cached) ───────────────────────
 create table public.insights (
   id          serial primary key,
-  user_id     uuid references public.profiles(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
   month       date not null,                  -- which month this covers
   content     text not null,                  -- the generated insight text
   type        text,                           -- 'summary' | 'alert' | 'tip'
@@ -123,7 +126,7 @@ create table public.insights (
 -- ── 7. WHATSAPP SESSIONS ─────────────────────────────────────
 create table public.whatsapp_sessions (
   id          serial primary key,
-  user_id     uuid references public.profiles(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
   phone       text not null,
   last_active timestamptz default now(),
   created_at  timestamptz default now(),
@@ -140,6 +143,7 @@ create table public.whatsapp_messages (
 
 
 -- ── 8. ROW LEVEL SECURITY ────────────────────────────────────
+alter table public.categories enable row level security;
 alter table public.profiles           enable row level security;
 alter table public.payment_sources    enable row level security;
 alter table public.transactions       enable row level security;
@@ -181,3 +185,10 @@ create policy "Anyone can read categories"
   on public.categories for select using (true);
 
 -- ── Done ─────────────────────────────────────────────────────
+
+-- Explicit permissions for fresh Supabase projects.
+grant select on public.categories, public.insights to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.transactions, public.budgets,
+  public.payment_sources to authenticated;
+grant usage on sequence public.payment_sources_id_seq, public.budgets_id_seq to authenticated;
