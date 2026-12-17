@@ -46,15 +46,17 @@ function formatCurrency(amount: number) {
   }).format(amount)
 }
 
+// Each foreign key embeds a single category in PostgREST.
+type Category = { name: string, color: string | null, icon: string | null }
+
 export default async function DashboardPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
   if (!user) return null
 
-  // Calculate start of current month
-  const now = new Date()
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
+  const startOfMonth = today.slice(0, 7) + '-01'
 
   // 1. Fetch all transactions for the current month to calculate totals
   const { data: currentMonthTxns } = await supabase
@@ -62,6 +64,9 @@ export default async function DashboardPage() {
     .select('amount, type, category_id, merchant, date, categories(name, color, icon)')
     .eq('user_id', user.id)
     .gte('date', startOfMonth)
+    .lte('date', today)
+    .throwOnError()
+    .overrideTypes<Array<{ categories: Category | null }>>()
 
   let totalSpent = 0
   let totalIncome = 0
@@ -74,7 +79,7 @@ export default async function DashboardPage() {
       // Calculate category breakdown
       if (t.categories) {
         if (!categoryTotals[t.category_id]) {
-          categoryTotals[t.category_id] = { name: t.categories.name as string, color: t.categories.color as string, total: 0 }
+          categoryTotals[t.category_id] = { name: t.categories.name, color: t.categories.color || '#888780', total: 0 }
         }
         categoryTotals[t.category_id].total += Number(t.amount)
       }
@@ -95,14 +100,19 @@ export default async function DashboardPage() {
     .select('id, amount, type, merchant, date, categories(name, color, icon)')
     .eq('user_id', user.id)
     .order('date', { ascending: false })
+    .lte('date', today)
     .limit(8)
+    .throwOnError()
+    .overrideTypes<Array<{ categories: Category | null }>>()
 
   // 3. Fetch Budgets
   const { data: budgets } = await supabase
     .from('budgets')
     .select('id, amount, category_id, categories(name, color)')
     .eq('user_id', user.id)
-    .gte('month', startOfMonth)
+    .eq('month', startOfMonth)
+    .throwOnError()
+    .overrideTypes<Array<{ categories: Pick<Category, 'name' | 'color'> | null }>>()
 
   // 4. Fetch Insights
   const { data: insight } = await supabase
@@ -113,7 +123,7 @@ export default async function DashboardPage() {
     .limit(1)
     .single()
 
-  const insightText = insight?.content || "You're doing great! Try to keep your food expenses under control this week."
+  const insightText = insight?.content || "No insights available yet."
 
   return (
     <>
