@@ -13,3 +13,15 @@ retain meaningful commits. Delete the branch once merged.
 
 Keep statements, exported CSVs, login details and .env files outside Git.
 Only use synthetic data in tests, screenshots, logs and benchmarks.
+
+## Browser checks
+
+Stop the development server first. Run `npx playwright install chromium` once,
+then `npm run test:e2e`. To use an existing Chromium installation, set
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its executable path.
+
+Playwright runs Next.js and a local Supabase simulation on ports 4088 and 4067.
+It checks email confirmation, sign-in, transaction changes, CSV export,
+budget and analytics updates, sign-out and protected routes at three viewport
+widths. It uses synthetic data. Separately verify authentication and permissions
+against a development project before releasing.

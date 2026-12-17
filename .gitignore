@@ -39,3 +39,6 @@ next-env.d.ts
 *.ofx
 *.qif
 *.pdf
+
+/test-results/
+/playwright-report/
