@@ -1,25 +1,23 @@
-const url = 'https://byousszxjxkxnljnqekz.supabase.co';
-const key = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ5b3Vzc3p4anhreG5sam5xZWt6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1NDM3MDAsImV4cCI6MjA5NTExOTcwMH0.HMXfPDgL8unh-fWK6yNmOhBoXHu9XDsUGYNP_99--tc';
+// Run with node --env-file=.env.local check_db.js
+const { createClient } = require('@supabase/supabase-js')
 
 async function check() {
-  const res = await fetch(`${url}/rest/v1/transactions?select=user_id`, {
-    headers: {
-      'apikey': key,
-      'Authorization': `Bearer ${key}`
-    }
-  });
-  
-  if (!res.ok) {
-     console.log("Error:", await res.text());
-     return;
-  }
-  
-  const data = await res.json();
-  console.log("Total txns:", data.length);
-  if (data.length > 0) {
-    const ids = [...new Set(data.map(d => d.user_id))];
-    console.log("User IDs in DB:", ids);
-  }
+  const client = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  )
+  const { error } = await client.auth.getSession()
+  if (error) throw error
+  const response = await fetch(new URL('/auth/v1/health', process.env.NEXT_PUBLIC_SUPABASE_URL), {
+    headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY },
+    signal: AbortSignal.timeout(10000),
+    redirect: 'error'
+  })
+  if (!response.ok) throw new Error('Auth health request failed')
+  console.log('Supabase Auth is reachable. Verify signed-in database access separately.')
 }
 
-check();
+check().catch(() => {
+  console.error('Check your Supabase URL, public key and network access.')
+  process.exitCode = 1
+})
