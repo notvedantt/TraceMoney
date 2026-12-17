@@ -1,12 +1,7 @@
 import type { Entry } from './budgets'
 
-const rupees = new Intl.NumberFormat('en-IN', {
-  style: 'currency', currency: 'INR', minimumFractionDigits: 0
-})
-
-export function money(paise: number) {
-  return rupees.format(paise / 100)
-}
+import { money } from './money.ts'
+export { money }
 
 export function shiftMonth(month: string, offset: number) {
   const date = new Date(month + '-01')

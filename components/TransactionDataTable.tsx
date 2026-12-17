@@ -155,11 +155,11 @@ export default function TransactionDataTable({ transactions, categories, sources
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[#e1e2ed] bg-[#f8f9fa]">
-                <th className="py-3.5 px-6 text-[12px] font-semibold text-[#434655] uppercase tracking-[0.05em]">Date</th>
-                <th className="py-3.5 px-6 text-[12px] font-semibold text-[#434655] uppercase tracking-[0.05em]">Merchant</th>
-                <th className="py-3.5 px-6 text-[12px] font-semibold text-[#434655] uppercase tracking-[0.05em]">Category</th>
-                <th className="py-3.5 px-6 text-[12px] font-semibold text-[#434655] uppercase tracking-[0.05em]">Source</th>
-                <th className="py-3.5 px-6 text-[12px] font-semibold text-[#434655] uppercase tracking-[0.05em] text-right">Amount</th>
+                <th className="hidden xl:table-cell py-3.5 px-3 xl:px-6 text-[12px] font-semibold text-[#434655] uppercase tracking-[0.05em]">Date</th>
+                <th className="py-3.5 px-3 xl:px-6 text-[12px] font-semibold text-[#434655] uppercase tracking-[0.05em]">Merchant</th>
+                <th className="hidden xl:table-cell py-3.5 px-3 xl:px-6 text-[12px] font-semibold text-[#434655] uppercase tracking-[0.05em]">Category</th>
+                <th className="hidden xl:table-cell py-3.5 px-3 xl:px-6 text-[12px] font-semibold text-[#434655] uppercase tracking-[0.05em]">Source</th>
+                <th className="py-3.5 px-3 xl:px-6 text-[12px] font-semibold text-[#434655] uppercase tracking-[0.05em] text-right">Amount</th>
               </tr>
             </thead>
             <tbody>
@@ -181,9 +181,15 @@ export default function TransactionDataTable({ transactions, categories, sources
                       className="border-b border-[#e1e2ed] hover:bg-[#f3f3fe]/40 transition-colors cursor-pointer group"
                       onClick={() => setSelected(t)}
                     >
-                      <td className="py-4 px-6 text-[#737686] whitespace-nowrap text-[14px]">{dateStr}</td>
-                      <td className="py-4 px-6 font-semibold text-[#091c32] group-hover:text-[#2563eb] transition-colors text-[15px]"><button onClick={() => setSelected(t)}>{t.merchant || 'Unnamed transaction'}</button></td>
-                      <td className="py-4 px-6">
+                      <td className="hidden xl:table-cell py-4 px-6 text-[#737686] whitespace-nowrap text-[14px]">{dateStr}</td>
+                      <td className="py-4 px-3 xl:px-6 [overflow-wrap:anywhere] font-semibold text-[#091c32] group-hover:text-[#2563eb] transition-colors text-[15px]">
+                        <button className="text-left" onClick={() => setSelected(t)}>{t.merchant || 'Unnamed transaction'}</button>
+                        <div className="xl:hidden text-xs font-normal text-slate-600 mt-1">
+                          {dateStr} · {t.categories?.name || 'Uncategorized'}
+                          {t.payment_sources?.name && <span className="block">{t.payment_sources.name}</span>}
+                        </div>
+                      </td>
+                      <td className="hidden xl:table-cell py-4 px-6">
                         <span 
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[13px] font-medium"
                           style={{ backgroundColor: `${t.categories?.color}15`, color: t.categories?.color || '#091c32' }}
@@ -192,8 +198,8 @@ export default function TransactionDataTable({ transactions, categories, sources
                           {t.categories?.name || 'Uncategorized'}
                         </span>
                       </td>
-                      <td className="py-4 px-6 text-[#434655] text-[14px]">{t.payment_sources?.name || 'Unknown'}</td>
-                      <td className={`py-4 px-6 text-right font-bold text-[15px] ${amountClass}`}>{displayAmount}</td>
+                      <td className="hidden xl:table-cell py-4 px-6 text-[#434655] text-[14px]">{t.payment_sources?.name || 'Unknown'}</td>
+                      <td className={`py-4 px-3 xl:px-6 text-right font-bold text-[15px] ${amountClass}`}>{displayAmount}</td>
                     </tr>
                   )
                 })

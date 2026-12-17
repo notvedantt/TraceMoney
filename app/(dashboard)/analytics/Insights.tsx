@@ -1,5 +1,6 @@
 'use client'
 
+import { money } from '@/lib/money'
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -8,8 +9,6 @@ import type { spendingReport } from '@/lib/analytics'
 const card = 'min-w-0 rounded-2xl border border-cream-border bg-white p-5 lg:p-6 shadow-sm'
 const heading = 'font-bold text-lg'
 const muted = 'text-sm text-slate-600'
-const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0 })
-const money = (paise: number) => currency.format(paise / 100)
 const label = (key: string, short = false) => new Date(key + '-01').toLocaleDateString('en-IN', {
   month: short ? 'short' : 'long', year: short ? undefined : 'numeric', timeZone: 'UTC'
 })
