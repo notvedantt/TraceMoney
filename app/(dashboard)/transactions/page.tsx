@@ -12,17 +12,18 @@ export default async function TransactionsPage() {
     redirect('/login')
   }
 
-  // Fetch all transactions for the user
-  const { data: transactions, error } = await supabase
+  // Stay below the default Supabase response limit. Keep ties deterministic.
+  const pageSize = 500
+  const loadPage = (offset: number) => supabase
     .from('transactions')
     .select(`
-      id, 
-      amount, 
-      type, 
-      merchant, 
-      date, 
-      is_recurring, 
-      note, 
+      id,
+      amount,
+      type,
+      merchant,
+      date,
+      is_recurring,
+      note,
       raw_description,
       category_id,
       payment_source_id,
@@ -31,18 +32,29 @@ export default async function TransactionsPage() {
     `)
     .eq('user_id', user.id)
     .order('date', { ascending: false })
+    .order('id')
+    .range(offset, offset + pageSize - 1)
+    .throwOnError()
+
+  const transactions = []
+  for (;;) {
+    const { data } = await loadPage(transactions.length)
+    transactions.push(...data)
+    if (data.length < pageSize) break
+  }
 
   // Fetch all categories for the dropdown in the drawer
   const { data: categories } = await supabase
     .from('categories')
     .select('id, name, color, icon')
     .order('name')
+    .throwOnError()
 
   return (
     <div className="flex flex-col gap-6 relative max-w-7xl mx-auto w-full">
-      <TransactionDataTable 
-        transactions={transactions || []} 
-        categories={categories || []} 
+      <TransactionDataTable
+        transactions={transactions}
+        categories={categories || []}
       />
     </div>
   )
