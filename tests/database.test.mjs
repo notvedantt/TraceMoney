@@ -1,5 +1,6 @@
 import { PGlite } from '@electric-sql/pglite'
 import { readFile } from 'node:fs/promises'
+import { spendingReport } from '../lib/analytics.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
@@ -29,6 +30,22 @@ test('fresh schema, annual ledger and user isolation', async t => {
     min(date)::text first, max(date)::text last, count(*) filter(where type='credit')::int salaries
     from transactions`), [{total:2968, days:365, first:'2026-01-01', last:'2026-12-31', salaries:12}])
   assert.deepEqual(await rows('select count(*)::int n from budgets'), [{n:36}])
+  await t.test('analytics agrees with SQL on the full demo year', async () => {
+    const expenses = await rows(`select date::text, amount::float, merchant, is_recurring,
+      json_build_object('name', c.name) categories from transactions t
+      join categories c on c.id=t.category_id where type='debit'`)
+    const report = spendingReport(expenses, '2026-12', '2026-12-31')
+    const monthly = await rows(`select to_char(date,'YYYY-MM') as month, (sum(amount)*100)::int amount
+      from transactions where type='debit' and date >= '2026-07-01' group by 1 order by 1`)
+    assert.deepEqual(report.trend, monthly)
+    assert.equal(report.prior, monthly[4].amount)
+    assert.equal(report.daily.reduce((sum, n) => sum+n, 0), monthly[5].amount)
+    const categories = await rows(`select c.name, (sum(t.amount)*100)::int amount from transactions t
+      join categories c on c.id=t.category_id where type='debit' and date >= '2026-12-01'
+      group by c.name order by amount desc, c.name`)
+    assert.deepEqual(report.categories.map(({name,amount}) => ({name,amount})), categories)
+    assert.equal(report.recurring.reduce((sum, r) => sum+r.amount, 0), 1889800)
+  })
   await db.exec(`set request.jwt.claim.sub = '${other}'`)
   for (const table of ['transactions','payment_sources','budgets']) {
     assert.deepEqual(await rows('select * from ' + table), [])
