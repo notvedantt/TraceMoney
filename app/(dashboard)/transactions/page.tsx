@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import type { Transaction } from '@/lib/ledger'
 import TransactionDataTable from '@/components/TransactionDataTable'
 
 export const dynamic = 'force-dynamic'
@@ -35,6 +36,7 @@ export default async function TransactionsPage() {
     .order('id')
     .range(offset, offset + pageSize - 1)
     .throwOnError()
+    .overrideTypes<Transaction[], { merge: false }>()
 
   const transactions = []
   for (;;) {
@@ -50,10 +52,14 @@ export default async function TransactionsPage() {
     .order('name')
     .throwOnError()
 
+  const { data: sources } = await supabase.from('payment_sources')
+    .select('id, name').eq('user_id', user.id).order('name').throwOnError()
+
   return (
     <div className="flex flex-col gap-6 relative max-w-7xl mx-auto w-full">
       <TransactionDataTable
         transactions={transactions}
+        sources={sources}
         categories={categories || []}
       />
     </div>

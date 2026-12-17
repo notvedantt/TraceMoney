@@ -233,7 +233,7 @@ export default async function DashboardPage() {
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-cream-border">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-xl font-bold text-navy">Recent transactions</h3>
-              <button className="text-brand text-sm font-semibold hover:underline">View All</button>
+              <a href="/transactions" className="text-brand text-sm font-semibold hover:underline">View All</a>
             </div>
             <div className="space-y-2">
               {recentTransactions?.map(txn => (
