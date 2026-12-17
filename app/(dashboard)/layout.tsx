@@ -11,7 +11,6 @@ import {
   Wallet,
   MessageCircle,
   User,
-  Bell,
   LogOut
 } from 'lucide-react'
 import { signout } from '@/app/login/actions'
@@ -89,21 +88,16 @@ export default function DashboardLayout({
         {/* TopNavBar */}
         <header className="bg-cream/80 backdrop-blur-md sticky top-0 z-10 flex justify-between items-center w-full h-16 px-8 border-b border-cream-border">
           <div className="flex items-center gap-6">
-            <h2 className="font-bold text-navy text-xl">{navLinks.find(link => pathname.startsWith(link.href))?.label}</h2>
-            {pathname === '/dashboard' && <nav className="hidden md:flex gap-6 mt-1">
-              <Link href="#" className="text-brand font-bold border-b-2 border-brand pb-1 text-[15px]">
+            <h2 className="font-bold text-navy text-xl truncate">{navLinks.find(link => pathname.startsWith(link.href))?.label}</h2>
+            {pathname === '/dashboard' && <nav className="flex gap-6 mt-1">
+              <Link href="/dashboard" className="text-brand font-semibold text-sm">
                 Current Month
               </Link>
             </nav>}
           </div>
-          <div className="flex items-center gap-4">
-            <button className="text-gray-400 hover:text-navy transition-colors duration-200 active:scale-95">
-              <Bell className="w-5 h-5" />
-            </button>
-            <div className="w-8 h-8 rounded-full bg-brand-light text-brand flex items-center justify-center font-bold text-sm">
-              AK
-            </div>
-          </div>
+          <Link href="/transactions?add=1" className="flex items-center gap-1 text-brand font-semibold text-sm md:hidden">
+            <Plus size={16} /> Add
+          </Link>
         </header>
 
         <div className="p-8 max-w-[1400px] mx-auto w-full flex-1">
