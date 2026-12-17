@@ -30,5 +30,6 @@ export async function changeTransaction(id: string | null, form: FormData | 'del
   revalidatePath('/transactions')
   revalidatePath('/dashboard')
   revalidatePath('/budgets')
+  revalidatePath('/analytics')
   return null
 }

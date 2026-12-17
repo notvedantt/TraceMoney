@@ -6,8 +6,8 @@
 **Every rupee, finally explained.**
 
 TraceMoney is a personal finance tracker for Indian spending and income.
-The dashboard, transactions and budgets use Supabase. Analytics and Ask
-currently show example interfaces. The ML service and imports are planned.
+The dashboard, transactions, budgets and analytics use Supabase. Ask
+currently shows an example interface. The ML service and imports are planned.
 
 </div>
 
@@ -51,7 +51,7 @@ Individuals lose control over spending because transactions are scattered across
 | 🤖 **Hybrid ML Categorisation** | Rule-based + TF-IDF SVM classifier + Gemini fallback |
 | 📥 **3-way Data Ingestion** | Manual entry, SMS paste parser, bank statement CSV upload |
 | 💬 **Ask TraceMoney** | Plain language financial Q&A powered by Gemini RAG |
-| 📊 **Analytics** | Month-over-month trends, daily heatmap, subscription tracker |
+| 📊 **Analytics** | Month-over-month trends, daily heatmap, recurring expenses |
 | 🎯 **Budgets** | Monthly limits per category with overspend alerts |
 | 📱 **WhatsApp Bot** | Same AI assistant accessible via WhatsApp (Twilio) |
 | 🔒 **Secure by design** | RLS on all tables, no bank credentials stored, consent-based |
@@ -161,7 +161,7 @@ Report correctness, prompt tokens, calls, latency and cache hits separately.
 - [ ] ML categorisation pipeline
 - [ ] Import page (manual + SMS + CSV)
 - [ ] Ask TraceMoney — Gemini RAG
-- [ ] Analytics page — live data
+- [x] Analytics page — live data
 - [x] Budgets page — CRUD
 - [ ] WhatsApp bot (Twilio)
 - [ ] Demo mode
