@@ -44,10 +44,10 @@ export default function DashboardLayout({
           </div>
         </div>
         
-        <button className="mb-8 mx-4 bg-brand text-white py-3 rounded-lg font-bold hover:bg-brand-hover transition-colors flex items-center justify-center gap-2 shadow-lg shadow-brand/20">
+        <Link href="/transactions?add=1" className="mb-8 mx-4 bg-brand text-white py-3 rounded-lg font-bold hover:bg-brand-hover transition-colors flex items-center justify-center gap-2 shadow-lg shadow-brand/20">
           <Plus className="w-5 h-5" />
           Add Transaction
-        </button>
+        </Link>
 
         <div className="flex-1 space-y-2">
           {navLinks.map((link) => {
