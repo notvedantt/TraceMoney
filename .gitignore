@@ -29,3 +29,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Private financial inputs and local configuration
+.env
+.env.*
+!.env.example
+/private-data/
+*.csv
+*.ofx
+*.qif
+*.pdf
