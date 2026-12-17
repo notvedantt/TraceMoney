@@ -1,3 +1,6 @@
+import { monthlyEntries } from '@/lib/monthly'
+import { monthlyTotals, progress } from '@/lib/budgets'
+import { indiaDate } from '@/lib/ledger'
 import { createClient } from '@/lib/supabase/server'
 import {
   TrendingUp,
@@ -55,38 +58,21 @@ export default async function DashboardPage() {
 
   if (!user) return null
 
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
-  const startOfMonth = today.slice(0, 7) + '-01'
-
-  // 1. Fetch all transactions for the current month to calculate totals
-  const { data: currentMonthTxns } = await supabase
-    .from('transactions')
-    .select('amount, type, category_id, merchant, date, categories(name, color, icon)')
-    .eq('user_id', user.id)
-    .gte('date', startOfMonth)
-    .lte('date', today)
-    .throwOnError()
-    .overrideTypes<Array<{ categories: Category | null }>>()
-
-  let totalSpent = 0
-  let totalIncome = 0
+  const today = indiaDate()
+  const month = today.slice(0, 7)
+  const startOfMonth = month + '-01'
+  const entries = await monthlyEntries(supabase, user.id, month, today)
+  const { income, expenses, byCategory } = monthlyTotals(entries)
+  const totalSpent = expenses / 100
+  const totalIncome = income / 100
   const categoryTotals: Record<number, { name: string, color: string, total: number }> = {}
-
-  currentMonthTxns?.forEach(t => {
-    if (t.type === 'debit') {
-      totalSpent += Number(t.amount)
-
-      // Calculate category breakdown
-      if (t.categories) {
-        if (!categoryTotals[t.category_id]) {
-          categoryTotals[t.category_id] = { name: t.categories.name, color: t.categories.color || '#888780', total: 0 }
-        }
-        categoryTotals[t.category_id].total += Number(t.amount)
+  for (const { category_id, categories } of entries) {
+    if (category_id !== null && categories && byCategory[category_id]) {
+      categoryTotals[category_id] = {
+        name: categories.name, color: categories.color || '#888780', total: byCategory[category_id] / 100
       }
-    } else {
-      totalIncome += Number(t.amount)
     }
-  })
+  }
 
   const savingsRate = totalIncome > 0 ? Math.round(((totalIncome - totalSpent) / totalIncome) * 100) : 0
   const savingsAmount = totalIncome - totalSpent
@@ -278,12 +264,10 @@ export default async function DashboardPage() {
 
           {/* Budget Progress */}
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-cream-border">
-            <h3 className="text-xl font-bold text-navy mb-6">Budget progress</h3>
+            <h3 className="text-xl font-bold text-navy mb-6"><a href="/budgets">Budget progress →</a></h3>
             <div className="space-y-6">
               {budgets?.map(budget => {
-                const catSpent = categoryTotals[budget.category_id]?.total || 0;
-                const percentage = Math.round((catSpent / budget.amount) * 100);
-                const isOver = percentage > 100;
+                const { percentage, isOver } = progress(budget.amount, byCategory[budget.category_id] ?? 0)
 
                 return (
                   <div key={budget.id}>
