@@ -15,7 +15,7 @@ export default function AskTraceMoneyPage() {
   const [inputMessage, setInputMessage] = useState('')
 
   return (
-    <div className="flex flex-col h-[calc(100vh-64px)] md:h-[calc(100vh-80px)] -mt-8 -mx-4 md:-mx-8 relative overflow-hidden bg-cream/30">
+    <div className="flex flex-col h-[calc(100vh-64px)] md:h-[calc(100vh-80px)] -mt-4 md:-mt-8 -mx-4 md:-mx-8 relative overflow-hidden bg-cream/30">
       {/* Top Chat Header */}
       <header className="h-16 shrink-0 flex items-center justify-between px-4 md:px-8 bg-white/80 backdrop-blur-md sticky top-0 z-10 border-b border-cream-border">
         <div className="flex items-center gap-3">
