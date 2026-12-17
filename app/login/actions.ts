@@ -28,7 +28,7 @@ export async function signup(formData: FormData) {
   const password = formData.get('password') as string
   const fullName = formData.get('fullName') as string
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
@@ -41,6 +41,8 @@ export async function signup(formData: FormData) {
   if (error) {
     return { error: error.message }
   }
+
+  if (!data.session) return { confirmEmail: true }
 
   revalidatePath('/', 'layout')
   redirect('/dashboard')
