@@ -33,6 +33,13 @@ test('fresh schema, annual ledger and user isolation', async t => {
   for (const table of ['transactions','payment_sources','budgets']) {
     assert.deepEqual(await rows('select * from ' + table), [])
   }
+  assert.deepEqual(await rows('delete from budgets returning id'), [])
+  const createBudget = `insert into budgets(user_id, category_id, amount, month)
+    values ('${other}', 1, 123.45, '2026-01-01')`
+  await db.exec(createBudget)
+  await assert.rejects(db.exec(createBudget), /duplicate key/)
+  assert.deepEqual(await rows('update budgets set amount=150 returning amount::int'), [{amount:150}])
+  assert.deepEqual(await rows('delete from budgets returning category_id'), [{category_id:1}])
   assert.deepEqual(await rows("update transactions set amount=1 returning id"), [])
   await assert.rejects(db.exec(`insert into transactions(user_id,amount,type,date)
     values ('${owner}',1,'debit',current_date)`), /row-level security/)
