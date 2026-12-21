@@ -1,0 +1,291 @@
+{
+  "mock_data.sql": [
+    {
+      "merchant": "Airtel Broadband",
+      "category": "Utilities",
+      "frequency": 4
+    },
+    {
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "frequency": 2
+    },
+    {
+      "merchant": "Amazon Prime",
+      "category": "Subscriptions",
+      "frequency": 3
+    },
+    {
+      "merchant": "Apollo Pharmacy",
+      "category": "Health",
+      "frequency": 3
+    },
+    {
+      "merchant": "BEST Bus",
+      "category": "Transport",
+      "frequency": 12
+    },
+    {
+      "merchant": "Barbeque Nation",
+      "category": "Food & Dining",
+      "frequency": 18
+    },
+    {
+      "merchant": "BigBasket",
+      "category": "Groceries",
+      "frequency": 5
+    },
+    {
+      "merchant": "Blinkit",
+      "category": "Groceries",
+      "frequency": 7
+    },
+    {
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "frequency": 3
+    },
+    {
+      "merchant": "Chaayos",
+      "category": "Food & Dining",
+      "frequency": 21
+    },
+    {
+      "merchant": "D-Mart",
+      "category": "Groceries",
+      "frequency": 3
+    },
+    {
+      "merchant": "Decathlon",
+      "category": "Shopping",
+      "frequency": 5
+    },
+    {
+      "merchant": "Dominos",
+      "category": "Food & Dining",
+      "frequency": 31
+    },
+    {
+      "merchant": "Flipkart",
+      "category": "Shopping",
+      "frequency": 2
+    },
+    {
+      "merchant": "GPay Transfer",
+      "category": "Others",
+      "frequency": 3
+    },
+    {
+      "merchant": "H&M",
+      "category": "Shopping",
+      "frequency": 3
+    },
+    {
+      "merchant": "HP Petrol",
+      "category": "Transport",
+      "frequency": 7
+    },
+    {
+      "merchant": "Indian Oil",
+      "category": "Transport",
+      "frequency": 6
+    },
+    {
+      "merchant": "Jio Recharge",
+      "category": "Utilities",
+      "frequency": 3
+    },
+    {
+      "merchant": "Local Dhaba",
+      "category": "Food & Dining",
+      "frequency": 26
+    },
+    {
+      "merchant": "MSEB Electricity",
+      "category": "Utilities",
+      "frequency": 1
+    },
+    {
+      "merchant": "McDonalds",
+      "category": "Food & Dining",
+      "frequency": 20
+    },
+    {
+      "merchant": "Mumbai Metro",
+      "category": "Transport",
+      "frequency": 10
+    },
+    {
+      "merchant": "Myntra",
+      "category": "Shopping",
+      "frequency": 2
+    },
+    {
+      "merchant": "Natures Basket",
+      "category": "Groceries",
+      "frequency": 3
+    },
+    {
+      "merchant": "Netflix",
+      "category": "Subscriptions",
+      "frequency": 3
+    },
+    {
+      "merchant": "Nykaa",
+      "category": "Shopping",
+      "frequency": 9
+    },
+    {
+      "merchant": "Ola",
+      "category": "Transport",
+      "frequency": 8
+    },
+    {
+      "merchant": "OneMg",
+      "category": "Health",
+      "frequency": 3
+    },
+    {
+      "merchant": "PVR Cinemas",
+      "category": "Entertainment",
+      "frequency": 2
+    },
+    {
+      "merchant": "Piped Gas",
+      "category": "Utilities",
+      "frequency": 1
+    },
+    {
+      "merchant": "Practo Consultation",
+      "category": "Health",
+      "frequency": 2
+    },
+    {
+      "merchant": "Rapido",
+      "category": "Transport",
+      "frequency": 11
+    },
+    {
+      "merchant": "Reliance Digital",
+      "category": "Shopping",
+      "frequency": 5
+    },
+    {
+      "merchant": "Salary",
+      "category": "Transfers",
+      "frequency": 3
+    },
+    {
+      "merchant": "Spotify",
+      "category": "Subscriptions",
+      "frequency": 3
+    },
+    {
+      "merchant": "Starbucks",
+      "category": "Food & Dining",
+      "frequency": 32
+    },
+    {
+      "merchant": "Swiggy",
+      "category": "Food & Dining",
+      "frequency": 20
+    },
+    {
+      "merchant": "Uber",
+      "category": "Transport",
+      "frequency": 10
+    },
+    {
+      "merchant": "Zepto",
+      "category": "Groceries",
+      "frequency": 7
+    },
+    {
+      "merchant": "Zomato",
+      "category": "Food & Dining",
+      "frequency": 19
+    }
+  ],
+  "db/demo.sql": [
+    {
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "frequency": 227
+    },
+    {
+      "merchant": "Apollo Pharmacy",
+      "category": "Health",
+      "frequency": 227
+    },
+    {
+      "merchant": "Chai Point",
+      "category": "Food & Dining",
+      "frequency": 252
+    },
+    {
+      "merchant": "DMart",
+      "category": "Groceries",
+      "frequency": 211
+    },
+    {
+      "merchant": "Jio",
+      "category": "Utilities",
+      "frequency": 12
+    },
+    {
+      "merchant": "Local Kirana",
+      "category": "Groceries",
+      "frequency": 262
+    },
+    {
+      "merchant": "Metro",
+      "category": "Transport",
+      "frequency": 234
+    },
+    {
+      "merchant": "Netflix",
+      "category": "Subscriptions",
+      "frequency": 12
+    },
+    {
+      "merchant": "PVR",
+      "category": "Entertainment",
+      "frequency": 226
+    },
+    {
+      "merchant": "Rapido",
+      "category": "Transport",
+      "frequency": 261
+    },
+    {
+      "merchant": "Rent",
+      "category": "Utilities",
+      "frequency": 12
+    },
+    {
+      "merchant": "Salary",
+      "category": "Transfers",
+      "frequency": 12
+    },
+    {
+      "merchant": "Swiggy",
+      "category": "Food & Dining",
+      "frequency": 257
+    },
+    {
+      "merchant": "Uber",
+      "category": "Transport",
+      "frequency": 250
+    },
+    {
+      "merchant": "Zepto",
+      "category": "Groceries",
+      "frequency": 264
+    },
+    {
+      "merchant": "Zomato",
+      "category": "Food & Dining",
+      "frequency": 249
+    }
+  ]
+}
