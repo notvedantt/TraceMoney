@@ -75,7 +75,7 @@ and set `GEMINI_MODEL` to its exact ID without `models/`. Restart Uvicorn.
 A short eligible name can be sent to Google only when local inference abstains
 and the user explicitly requests it. Costs and data processing terms depend
 on the provider account. Keep the fallback disabled for sensitive inputs.
-Tests use simulated Gemini responses.
+Automated tests simulate Gemini responses. See [section 8 of the study guide](docs/phase-3-study.md#8-verify-the-live-gemini-fallback) for the live check and model setup.
 
 ### Reproduce the evaluation
 

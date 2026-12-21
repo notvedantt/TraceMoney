@@ -262,3 +262,43 @@ Freeze the rules, features and threshold before evaluating a separate,
 consented and de-identified dataset. Track performance on new merchants,
 review frequency and mistakes by category. Measure provider calls and costs
 separately before claiming savings.
+
+## 8. Verify the live Gemini fallback
+
+**What does a successful API call establish?**
+
+We checked the authenticated model catalog and selected
+`gemini-3.1-flash-lite` for a live test through FastAPI's in-process HTTP
+transport. Only synthetic data was used. The first request for **Blue Orchid
+Pizzeria** returned `review` with a local score of 0.535 and offered the
+fallback. A second request with explicit consent returned **Food & Dining**
+from Gemini. The provider reported 19 prompt tokens and 13 candidate tokens.
+Repeating that request in the same scope produced one cache hit and no
+additional generation. The cache belongs to the Python process and resets
+on restart.
+
+This checks provider access, structured output and cache reuse for one case.
+It cannot establish typical token use, accuracy, or savings across a ledger.
+The live test exercised the Python endpoint. Browser tests run with the
+provider disabled and use simulated Supabase authentication.
+
+**How do you reproduce it?**
+
+Check the catalog again as described in the [README](../README.md).
+With the key available to Python and the model still listed, run
+`export GEMINI_MODEL=gemini-3.1-flash-lite` in Bash or
+`$env:GEMINI_MODEL = 'gemini-3.1-flash-lite'` in PowerShell before starting
+Uvicorn. The model setting lasts for that shell session. Test the local
+decision first using the command in section 3 with the synthetic name above.
+To explicitly authorize one external generation, use the following in Bash.
+This can consume provider quota.
+
+```sh
+curl -fsS http://127.0.0.1:8010/predict -H 'Content-Type: application/json' \
+  -d '{"description":"Blue Orchid Pizzeria","allow_gemini":true,"scope":"synthetic-test"}'
+```
+
+The endpoint returns the category and source. To verify cache reuse in a
+test, check `gemini.generate.cache_info()` in the same process or count
+mocked POST calls as in `test_optional_fallback`. Identical answers alone
+do not demonstrate a cache hit.
