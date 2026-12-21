@@ -91,3 +91,43 @@ a joblib file supplied by a user, since deserialization can execute code.
 ml/.venv/bin/python -m ml.training.train
 ml/.venv/bin/python -m pytest ml/tests/test_model.py
 ```
+
+## 3. Serve suggestions and handle uncertainty
+
+**Question. Why combine rules and a classifier?**
+
+A precise lookup handles known opaque brands such as Swiggy. Exact matching
+also distinguishes Amazon from Amazon Prime. A previously unseen merchant like
+Ganesh Pharmacy can benefit from word and character features. The service returns
+a review decision below the threshold, including when the input is unusable.
+Rule matches have no fabricated probability. Recurrence is an indicator based on
+descriptor text, not a prediction of the next debit.
+
+**Question. How do you handle third-party availability and privacy?**
+
+The service binds to loopback and runs locally by default. An optional explicit
+request for a low-confidence result can send a short normalized name to Gemini.
+It can still be sensitive, so the UI must disclose this. The service rejects
+payment descriptors, addresses with @ and numeric identifiers for this path.
+It checks the configured model in Google's catalog before generation, constrains
+JSON output to the allowed categories and falls back to review on error. The
+bounded cache is in memory and partitioned by a hash of the account ID. Restart
+clears it. It is separate from the future financial Q&A cache.
+
+**Question. What did you verify?**
+
+Local HTTP requests exercised rules, the trained model and abstention. Mocked
+provider tests verify opt-in, tenant separation, field minimization and missing
+models. They do not establish real Gemini performance, availability or cost.
+Keep provider credentials out of the browser. Before hosting this service
+separately, add service authentication, quotas and a retention policy.
+
+**Study exercise.** Start the API in one terminal, then try Swiggy, Ganesh
+Pharmacy and Zyqx in the other. Compare source, category and confidence.
+
+```sh
+ml/.venv/bin/python -m uvicorn ml.api.main:app --host 127.0.0.1 --port 8010 --no-access-log
+curl -fsS http://127.0.0.1:8010/health
+curl -fsS http://127.0.0.1:8010/predict -H 'Content-Type: application/json' -d '{"description":"Ganesh Pharmacy"}'
+ml/.venv/bin/python -m pytest ml/tests/test_api.py
+```
