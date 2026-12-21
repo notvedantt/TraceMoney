@@ -9,6 +9,7 @@ export type Transaction = {
   payment_source_id: number | null
   raw_description: string | null
   is_recurring: boolean
+  ai_categorised: boolean
   categories: { name: string; icon: string | null; color: string | null } | null
   payment_sources: { name: string } | null
 }
@@ -46,4 +47,19 @@ export function exportRows(rows: Transaction[]) {
     [t.date, escape(t.merchant), t.type, t.amount.toFixed(2), escape(t.categories?.name),
       escape(t.payment_sources?.name), escape(t.note)].join(',')
   )].join('\r\n')
+}
+
+// The ledger is already user-scoped. Only reuse a consistent manual choice.
+// Conflicting examples (e.g. a multipurpose store) fall back to the classifier.
+export function previousCategory(rows: Transaction[], merchant: string, type: string, exclude?: string) {
+  const key = merchant.trim().toLowerCase()
+  if (!key) return null
+  const choices = new Set<number>()
+  for (const row of rows) {
+    if (row.id !== exclude && row.type === type && row.ai_categorised === false &&
+        row.category_id && row.merchant?.trim().toLowerCase() === key) {
+      choices.add(row.category_id)
+    }
+  }
+  return choices.size === 1 ? [...choices][0] : null
 }

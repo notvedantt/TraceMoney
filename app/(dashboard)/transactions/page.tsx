@@ -24,6 +24,7 @@ export default async function TransactionsPage() {
       merchant,
       date,
       is_recurring,
+      ai_categorised,
       note,
       raw_description,
       category_id,

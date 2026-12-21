@@ -9,7 +9,11 @@ export async function changeTransaction(id: string | null, form: FormData | 'del
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return 'Sign in again to change transactions.'
   const table = supabase.from('transactions')
-  const entry = form instanceof FormData ? parseEntry(form) : null
+  const parsed = form instanceof FormData ? parseEntry(form) : null
+  const entry = parsed && {
+    ...parsed,
+    ai_categorised: Boolean(parsed.category_id && form instanceof FormData && form.get('suggested') === 'yes')
+  }
   if (form !== 'delete' && !entry) return 'Check the merchant, date, amount and other fields.'
   if (!entry && !id) return 'Select a transaction first.'
 
