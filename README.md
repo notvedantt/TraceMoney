@@ -7,7 +7,7 @@
 
 TraceMoney is a personal finance tracker for Indian spending and income.
 The dashboard, transactions, budgets and analytics use Supabase. Ask
-currently shows an example interface. The ML service and imports are planned.
+currently shows an example interface. Local category suggestions are available. Imports are planned.
 
 </div>
 
@@ -30,119 +30,77 @@ Run `npm test` for an isolated PostgreSQL test with simulated Auth identities.
 It needs no Supabase credentials. See [CONTRIBUTING.md](CONTRIBUTING.md) for
 branch conventions and pre-merge checks.
 
-## Product plans
+## Transaction categorisation
 
-The following features and architecture describe the target system. Model
-accuracy and token savings remain unmeasured.
+The [Phase 3 interview notebook](docs/phase-3-study.md) explains the commits,
+design decisions, failure cases and experiments. The service uses only the
+repository's synthetic fixtures and curated examples for training.
 
-## 📌 Problem Statement
+### Start the optional local service
 
-Individuals lose control over spending because transactions are scattered across UPI apps, cards, wallets, and subscriptions — with no single, simple view of everyday expenses in plain language.
+Use Python 3.12 in the repository root. On Windows replace `python3.12` with
+`py -3.12` and `ml/.venv/bin/python` with `ml\.venv\Scripts\python.exe`.
 
-> **Itch Score: 90.5 / 100 · TAM Score: 10/10 · Frequency: 8/10**
-
----
-
-## ✨ Features
-
-| Feature | Description |
-|---|---|
-| 🏠 **Unified Dashboard** | All spending across GPay, PhonePe, HDFC, Paytm in one view |
-| 🤖 **Hybrid ML Categorisation** | Rule-based + TF-IDF SVM classifier + Gemini fallback |
-| 📥 **3-way Data Ingestion** | Manual entry, SMS paste parser, bank statement CSV upload |
-| 💬 **Ask TraceMoney** | Plain language financial Q&A powered by Gemini RAG |
-| 📊 **Analytics** | Month-over-month trends, daily heatmap, recurring expenses |
-| 🎯 **Budgets** | Monthly limits per category with overspend alerts |
-| 📱 **WhatsApp Bot** | Same AI assistant accessible via WhatsApp (Twilio) |
-| 🔒 **Secure by design** | RLS on all tables, no bank credentials stored, consent-based |
-
----
-
-## 🧠 ML / NLP Architecture
-
-The core of TraceMoney is a **3-layer hybrid transaction categorisation pipeline** — no single point of AI dependency.
-
-```
-Raw transaction string  e.g. "UPI/SWIGGY*388389/MUMBAI"
-          │
-          ▼
-┌─────────────────────────────┐
-│  Layer 1 — NLP Preprocessing │
-│  Regex extraction            │
-│  Text normalisation          │
-│  Merchant name resolution    │
-└────────────┬────────────────┘
-             │
-             ▼
-┌─────────────────────────────┐
-│  Layer 2 — Rule-based Lookup │   ← 50+ Indian merchants mapped
-│  Known merchant → instant    │   ← Free, 0ms, no API call
-│  category                    │
-└────────────┬────────────────┘
-             │ Cache miss
-             ▼
-┌─────────────────────────────┐
-│  Layer 3 — ML Classifier     │   ← Trained on real transaction data
-│  TF-IDF vectorisation        │   ← LinearSVC
-│  confidence ≥ 0.70 → accept  │   ← Served via FastAPI
-└────────────┬────────────────┘
-             │ confidence < 0.70
-             ▼
-┌─────────────────────────────┐
-│  Layer 4 — Gemini Fallback   │   ← Last resort only
-│  Structured JSON output      │   ← Result cached for future
-└─────────────────────────────┘
+```sh
+python3.12 -m venv ml/.venv
+ml/.venv/bin/python -m pip install -r ml/requirements.txt
+ml/.venv/bin/python -m ml.training.train
+ml/.venv/bin/python -m pytest -q ml/tests
+ml/.venv/bin/python -m uvicorn ml.api.main:app --host 127.0.0.1 --port 8010 --no-access-log
 ```
 
-### NLP Pipeline Steps
-1. **Regex extraction** — pull merchant, amount, ref, city from raw UPI string
-2. **Text normalisation** — lowercase, strip noise codes, remove refs
-3. **Merchant resolution** — `MCDONALDS*7834` → `McDonald's`
-4. **Recurring detection** — flag ACH/, ECS, MONTHLY patterns
-5. **Salary detection** — NEFT/SALARY, PAYROLL keywords
-6. **TF-IDF + bigrams** — vectorise normalised merchant text
-7. **LinearSVC classification** — predict category with confidence score
+Keep the service running alongside `npm run dev` in a second terminal.
+Next.js talks to the service through loopback. Set `ML_SERVICE_PORT` in
+Next.js if you change the Uvicorn port. Do not expose the unauthenticated
+Python service on a public interface. Training regenerates the ignored
+`ml/model/classifier.joblib` from local data. Load only trusted artifacts.
 
-### Proposed model
-```
-Training data:  341 labelled Indian UPI transactions
-Features:       TF-IDF with bigrams, max 5000 features
-Model:          LinearSVC (C=1.0)
-Evaluation:     held-out accuracy and macro F1
-Classes:        12 spending categories
-```
+1. Sign in, open Transactions and choose **Add transaction**.
+2. Try **Swiggy** for a merchant rule or **Ganesh Pharmacy** for a model
+   prediction. Click **Suggest category**. Choose **Use** to apply the result.
+3. Override the category before saving if needed. Consistent manual choices for
+   the same merchant and direction take priority on subsequent entries. Editing
+   a category never retrains the global model.
+4. Try **Zyqx** for manual review. Manual entry still works if Python is offline.
 
----
+### Optional Gemini fallback
 
-## 📥 Data Ingestion
+The default local flow requires no provider key. To test a fallback, configure
+`GEMINI_API_KEY` in the **Python process environment** through a secret manager,
+restricted to `generativelanguage.googleapis.com`. Never publish it in a
+`NEXT_PUBLIC_` variable, commit it or paste it into chat. Run
+`ml/.venv/bin/python -m ml.api.models` to check the available generation models,
+select a supported text Flash model from [AI Studio](https://aistudio.google.com/),
+and set `GEMINI_MODEL` to its exact ID without `models/`. Restart Uvicorn.
+A short eligible name can be sent to Google only when local inference abstains
+and the user explicitly requests it. Costs and data processing terms depend
+on the provider account. Keep the fallback disabled for sensitive inputs.
+Tests use simulated Gemini responses.
 
-Three ways to get transactions into TraceMoney:
+### Reproduce the evaluation
 
-### 1. Manual Entry
-Add transactions one by one — merchant, amount, date, source. Auto-categorised on save.
+Run `node ml/datasets/export.mjs` after `npm ci` to regenerate merchant counts
+from isolated PostgreSQL fixtures. Train as above, then inspect the
+[metrics](ml/evaluation/report.json) and [confusion matrix](ml/evaluation/confusion.svg).
+No hosted database credentials are used by these steps.
 
-### 2. SMS Paste Parser
-Paste any UPI bank alert SMS. NLP extracts amount, merchant, date, account automatically.
+| Classifier evaluation | Test predictions | Accuracy | Macro F1 |
+|---|---:|---:|---:|
+| Word and character features, grouped by merchant | 263 | 67.68% | 0.693 |
+| Words only, same groups | 263 | 62.36% | 0.666 |
+| Repeated rows, random split with 37 shared names | 706 | 97.73% | 0.873 |
 
-Supported formats:
-```
-HDFC:  "₹342.00 debited from A/c XX1234 on 23-05-26 to VPA swiggy@icici Ref No 388389"
-SBI:   "Your A/c XXXXX1234 debited by Rs 180.00 on 21-05-2026 by UPI Ref No 123456"
-ICICI: "ICICI Bank: Rs 499.00 debited from XX1234 on 03-May-26. Info: NETFLIX*MONTHLY"
-```
+Five folds give each synthetic or curated merchant one held-out prediction.
+For the 188 names without rule matches, the model suggested 72 categories at
+the 0.70 threshold. Of these, 70 were correct and 116 additional names went
+to manual review. These figures exclude Gemini and personal history. Real
+statement accuracy, API savings and RAG performance remain unmeasured.
 
-### 3. Bank Statement CSV Upload
-Upload exported CSV from your bank. Supported banks:
+## Data entry
 
-| Bank | Format | Status |
-|---|---|---|
-| HDFC | CSV | ✅ Supported |
-| ICICI | CSV | ✅ Supported |
-| SBI | XLS/CSV | ✅ Supported |
-| Axis | CSV | ✅ Supported |
-| Kotak | CSV | ✅ Supported |
-
----
+Manual transactions, category corrections, recurring flags and filtered CSV
+exports are available. SMS ingestion, bank statement import and automatic
+bank connections are outside the current release.
 
 ## Planned Ask TraceMoney evaluation
 
@@ -158,7 +116,7 @@ Report correctness, prompt tokens, calls, latency and cache hits separately.
 - [x] Next.js scaffold + auth
 - [x] Dashboard page — live data
 - [x] Transactions page — live data
-- [ ] ML categorisation pipeline
+- [x] Local ML categorisation and optional Gemini fallback
 - [ ] Import page (manual + SMS + CSV)
 - [ ] Ask TraceMoney — Gemini RAG
 - [x] Analytics page — live data

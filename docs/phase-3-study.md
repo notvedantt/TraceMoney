@@ -232,3 +232,33 @@ model that might have a different price or data policy.
 the three malformed responses. Run `python -m pytest ml/tests/test_api.py`.
 Explain the difference between an HTTP success, valid model output, and a
 financially correct prediction.
+
+## 7. Reproduce the results and explain the limits
+
+Find each commit with `git log --reverse --oneline --grep='phase 3\.'`.
+Use `git show <hash>` to read the change alongside its notebook section.
+
+Follow the [README](../README.md) to install dependencies, export counts and
+train from scratch. Check `git diff -- ml/datasets ml/evaluation` before
+interpreting any change in the scores. Run the Python tests, then
+`npm run typecheck`, `npm test`, `npm run test:e2e` and `npm run build`.
+The browser tests use a real local classifier with simulated Supabase.
+Provider tests simulate Google responses. Live credentials and production
+traffic require separate validation.
+
+**How would you explain the result in an interview?**
+
+I found that 37 merchant names appeared on both sides of a random row split.
+Repeated names made 97.73% accuracy a poor estimate for new merchants.
+I held out entire merchants and evaluated 263 distinct names. Adding character
+features to words raised accuracy from 62.36% to 67.68%. I also measured how
+often the model could help after rules missed. At the chosen threshold it
+suggested a category for 72 of 188 names, with 70 correct. The other 116
+needed review. These are development results on synthetic and curated data.
+
+**What would you test next?**
+
+Freeze the rules, features and threshold before evaluating a separate,
+consented and de-identified dataset. Track performance on new merchants,
+review frequency and mistakes by category. Measure provider calls and costs
+separately before claiming savings.
