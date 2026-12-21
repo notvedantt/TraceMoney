@@ -26,7 +26,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="TraceMoney merchant categorisation", lifespan=lifespan)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
 
 class Request(BaseModel):

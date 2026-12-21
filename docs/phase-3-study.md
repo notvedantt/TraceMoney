@@ -214,3 +214,21 @@ suffixes, without counting those checks as ML accuracy.
 **Study exercise.** Run `python -m ml.training.train` inside the activated
 environment. Compare words_only and grouped in ml/evaluation/report.json. Use
 the confusion matrix to calculate precision for a column and recall for a row.
+
+## 6. Validate the provider contract
+
+**Question. What if a provider retires the configured Flash model?**
+
+Use `python -m ml.api.models` to list the account's Flash models that expose
+generateContent. The command follows pagination and sends the key in a header.
+A human selects an appropriate text model in the deployment environment.
+Before the first generation the service checks its metadata. A successful
+catalog request alone does not guarantee JSON schema support or available
+quota. Unavailable models, empty candidates, invalid JSON and unrecognized
+categories return control to the user. The app never guesses a replacement
+model that might have a different price or data policy.
+
+**Study exercise.** In ml/tests/test_api.py, read the fake two-page catalog and
+the three malformed responses. Run `python -m pytest ml/tests/test_api.py`.
+Explain the difference between an HTTP success, valid model output, and a
+financially correct prediction.
