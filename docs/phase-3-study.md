@@ -165,3 +165,52 @@ test replaces a signed-in smoke check in a hosted project.
 **Study exercise.** Follow one interaction from components/TransactionEditor.tsx
 through app/api/categorise/route.ts to ml/api/main.py and back. Run
 `npm test` and `npm run test:e2e` after following CONTRIBUTING.md.
+
+## 5. Challenge the feature design and the threshold
+
+**Question. How do you know character features helped?**
+
+I held the five outer folds, calibration method, classifier and labels constant.
+Word TF-IDF alone reached 62.36% accuracy and 0.666 macro F1. Adding character
+n-grams reached 67.68% and 0.693. That is 14 additional correct predictions
+out of 263 on this dataset. More data and repeated evaluations would be needed
+to establish how well the gain generalizes.
+
+**Question. Are the scores reliable enough for automatic bookkeeping?**
+
+No. On rule misses, I used five equal-width confidence bins. Within each bin I
+compared mean top-class score to observed correctness, then averaged the absolute
+gaps weighted by bin size. This expected calibration error was 0.208. For the
+108 cases in the 0.60–0.80 bin, the mean score was 0.713 and accuracy was
+0.972. The app displays a score and requires user acceptance. It does not promise
+that a 0.71 score means a 71% chance of correctness on a real account.
+
+| Minimum score | Suggestions out of 188 | Correct | Sent for review |
+|---|---:|---:|---:|
+| 0.50 | 134 | 126 | 54 |
+| 0.60 | 112 | 108 | 76 |
+| 0.70 | 72 | 70 | 116 |
+| 0.80 | 4 | 3 | 184 |
+| 0.90 | 0 | 0 | 188 |
+
+The last row has undefined conditional accuracy. A stricter threshold need
+not give higher observed accuracy in a sample of four. These are diagnostics
+on the same folds. Choosing another threshold after reading this table would
+require fresh validation before claiming an improvement.
+
+**Question. Which mistakes did you investigate?**
+
+At 0.70, Local Broadband was predicted as Food & Dining. A generic token like
+"local" can occur in unrelated categories. To establish the cause I would
+inspect the fitted fold's feature contributions. GPay Transfer was predicted
+as Transfers while the original SQL marks it Others. I kept the label unchanged
+and counted it as an error. A reviewer should first decide how to handle
+person-to-person transfers. The 263 samples are merchant labels. The separate
+descriptor tests check parsing, including short DEMO identifiers and issuer
+suffixes, without counting those checks as ML accuracy.
+
+![Counts for all 12 categories](../ml/evaluation/confusion.svg)
+
+**Study exercise.** Run `python -m ml.training.train` inside the activated
+environment. Compare words_only and grouped in ml/evaluation/report.json. Use
+the confusion matrix to calculate precision for a column and recall for a row.

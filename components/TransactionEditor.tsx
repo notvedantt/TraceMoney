@@ -61,7 +61,7 @@ export default function TransactionEditor({ ledger, row, categories, sources, cl
       setExternal(result.geminiAvailable === true)
       if (match) {
         setChoice(match)
-        const source = result.source === 'model' ? 'Model confidence ' + Math.round(result.confidence * 100) + '%'
+        const source = result.source === 'model' ? 'Model score ' + result.confidence.toFixed(2)
           : result.source === 'gemini' ? 'Gemini suggestion' : 'Merchant rule'
         setHint(source + '.' + signal)
       } else {

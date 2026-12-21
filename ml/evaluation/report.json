@@ -92,6 +92,78 @@
       0,
       0
     ],
+    "reliability": [
+      {
+        "lower": 0.0,
+        "rows": 6,
+        "confidence": 0.15062243815909107,
+        "accuracy": 0.0
+      },
+      {
+        "lower": 0.2,
+        "rows": 34,
+        "confidence": 0.2867158436535248,
+        "accuracy": 0.35294117647058826
+      },
+      {
+        "lower": 0.4,
+        "rows": 36,
+        "confidence": 0.5096349057803633,
+        "accuracy": 0.7222222222222222
+      },
+      {
+        "lower": 0.6,
+        "rows": 108,
+        "confidence": 0.7125408470383715,
+        "accuracy": 0.9722222222222222
+      },
+      {
+        "lower": 0.8,
+        "rows": 4,
+        "confidence": 0.8237858055992019,
+        "accuracy": 0.75
+      }
+    ],
+    "top_label_ece": 0.20824080361113995,
+    "operating_points": [
+      {
+        "threshold": 0.5,
+        "accepted": 134,
+        "correct": 126
+      },
+      {
+        "threshold": 0.6,
+        "accepted": 112,
+        "correct": 108
+      },
+      {
+        "threshold": 0.7,
+        "accepted": 72,
+        "correct": 70
+      },
+      {
+        "threshold": 0.8,
+        "accepted": 4,
+        "correct": 3
+      },
+      {
+        "threshold": 0.9,
+        "accepted": 0,
+        "correct": 0
+      }
+    ],
+    "accepted_errors": [
+      {
+        "merchant": "gpay transfer",
+        "expected": "Others",
+        "predicted": "Transfers"
+      },
+      {
+        "merchant": "local broadband",
+        "expected": "Utilities",
+        "predicted": "Food & Dining"
+      }
+    ],
     "baseline_accuracy": 0.11026615969581749,
     "per_class": {
       "Food & Dining": {
@@ -355,6 +427,18 @@
     "accepted": 72,
     "accepted_correct": 70,
     "review": 116
+  },
+  "words_only": {
+    "rows": 263,
+    "accuracy": 0.623574144486692,
+    "macro_f1": 0.666416310019597,
+    "shared_names_per_split": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
   },
   "random_rows": {
     "rows": 706,

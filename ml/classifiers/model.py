@@ -13,9 +13,10 @@ ARTIFACT = Path(__file__).resolve().parents[1] / "model" / "classifier.joblib"
 THRESHOLD = 0.70
 
 
-def train(names, labels):
-    features = FeatureUnion([
-        ("words", TfidfVectorizer(ngram_range=(1, 2), max_features=5000, sublinear_tf=True)),
+def train(names, labels, *, words_only=False):
+    words = TfidfVectorizer(ngram_range=(1, 2), max_features=5000, sublinear_tf=True)
+    features = words if words_only else FeatureUnion([
+        ("words", words),
         ("characters", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), max_features=5000)),
     ])
     base = Pipeline([("tfidf", features), ("svc", LinearSVC(C=1, class_weight="balanced", random_state=42))])
