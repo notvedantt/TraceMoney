@@ -42,3 +42,10 @@ next-env.d.ts
 
 /test-results/
 /playwright-report/
+
+# Local ML runtime
+ml/.venv/
+ml/model/
+__pycache__/
+*.pyc
+.pytest_cache/
