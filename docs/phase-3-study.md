@@ -131,3 +131,37 @@ curl -fsS http://127.0.0.1:8010/health
 curl -fsS http://127.0.0.1:8010/predict -H 'Content-Type: application/json' -d '{"description":"Ganesh Pharmacy"}'
 ml/.venv/bin/python -m pytest ml/tests/test_api.py
 ```
+
+## 4. Integrate the editor and preserve user control
+
+**Question. How does an end-to-end prediction work?**
+
+Select Suggest category in the editor. For this user, a consistent manual
+category for the same merchant and transaction direction takes precedence.
+The lookup ignores the row being edited and automatically suggested entries.
+Otherwise an authenticated Next.js POST sends the merchant to the loopback
+FastAPI service. The UI maps the returned label to a database category by
+name, displays the source, and waits for explicit acceptance. A timeout or
+a missing model leaves the manual controls available.
+
+**Question. What happens if a suggestion is wrong?**
+
+Choose another category and save. An accepted suggestion sets the existing
+ai_categorised flag. A manual selection clears it. Consistent manual entries
+are reusable immediately. Conflicting labels lead back to classification.
+This is history-based personalization, not online retraining. The flag records
+UI input, not verified ground truth. The seed can include manual-looking
+records too. No account data is added to the training corpus. A future importer
+should track provenance and ask permission before reusing private corrections.
+
+**Question. How did you test this without a production account?**
+
+Playwright starts the actual Python estimator and Next.js against a loopback
+Supabase fixture. It checks anonymous rejection, uncertain cases, explicit
+acceptance, manual override, feedback on the next entry and manual mode during
+a simulated outage. PGlite separately exercises actual SQL policies. Neither
+test replaces a signed-in smoke check in a hosted project.
+
+**Study exercise.** Follow one interaction from components/TransactionEditor.tsx
+through app/api/categorise/route.ts to ml/api/main.py and back. Run
+`npm test` and `npm run test:e2e` after following CONTRIBUTING.md.

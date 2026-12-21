@@ -27,3 +27,14 @@ test('export escapes delimiters, quotes, line breaks and spreadsheet formulas', 
   const csv = exportRows([{...entry(), amount: 25.5, merchant:'Shop, "A"', note:' =1+1\ntext'}])
   assert.equal(csv.split('\r\n')[1], `2026-01-02,"Shop, ""A""",debit,25.50,"","","' =1+1\ntext"`)
 })
+
+test('merchant feedback ignores automatic, conflicting, unrelated and current entries', async () => {
+  const { previousCategory } = await import('../lib/ledger.ts')
+  const manual = { id: 'a', merchant: 'Café', category_id: 2, ai_categorised: false, type: 'debit' }
+  const auto = { ...manual, id: 'b', category_id: 3, ai_categorised: true }
+  assert.equal(previousCategory([manual, auto], ' CAFÉ ', 'debit'), 2)
+  assert.equal(previousCategory([manual, auto], 'Café', 'debit', 'a'), null)
+  assert.equal(previousCategory([manual], 'Café', 'credit'), null)
+  assert.equal(previousCategory([manual], 'Café East', 'debit'), null)
+  assert.equal(previousCategory([manual, { ...auto, ai_categorised: false }], 'Café', 'debit'), null)
+})

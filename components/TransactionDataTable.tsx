@@ -263,7 +263,7 @@ export default function TransactionDataTable({ transactions, categories, sources
       </div>
 
       {selected !== undefined && (
-        <TransactionEditor row={selected} categories={categories} sources={sources} close={changed => {
+        <TransactionEditor ledger={transactions} row={selected} categories={categories} sources={sources} close={changed => {
           setSelected(undefined)
           if (changed) setCurrentPage(1)
           if (add) router.replace('/transactions', { scroll: false })
