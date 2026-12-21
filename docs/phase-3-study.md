@@ -44,3 +44,50 @@ ml/.venv/bin/python -m pip install -r ml/requirements.txt
 ml/.venv/bin/python -c 'from ml.datasets.data import load; s,a=load(); print(len(s),a)'
 ml/.venv/bin/python -m pytest ml/tests/test_data.py
 ```
+
+## 2. Train, calibrate and evaluate
+
+**Question. How good is the model on a new merchant?**
+
+I measured 67.68% accuracy and 0.693 macro F1 on 263 synthetic names using
+five-fold stratified group cross-validation. Each name is tested once. I also
+grouped related Amazon, Jio, metro, salary and payroll names. The rule table
+does not contribute predictions to that score. The most common category alone
+covers 11.03%. Descriptive examples are over-represented, and the sample is
+small. This is an internal evaluation, not a production accuracy claim.
+
+**Question. Why is the random split so much higher?**
+
+The stratified 80/20 split of all 3,527 rows scored 97.73% accuracy on 706
+rows, but 37 names appeared on both sides. The row split also weights common
+merchants more heavily and has a different training size. The gap illustrates
+why the protocols answer different questions. It cannot be attributed entirely
+to leakage.
+
+**Question. Why use TF-IDF with a linear SVM?**
+
+Word unigrams and bigrams retain phrases like "medical store". Character
+3–5 grams inside word boundaries add partial matches for spelling variants.
+The two sparse vocabularies are capped at 5,000 features each. Class weighting
+adjusts the loss for unequal supports. Macro F1 averages the per-category F1
+scores equally. Read the matrix with true labels on rows and predictions on
+columns, using the labels array in ml/evaluation/report.json.
+
+**Question. Can a LinearSVC return a probability?**
+
+Its decision function gives margins. Three-fold sigmoid calibration uses
+out-of-fold margins to estimate probabilities, with feature extraction inside
+the pipeline. The outer evaluation folds stay separate. A probability estimate
+is uncertain with this little data. The 0.70 threshold was set in advance.
+Of 188 held-out names missing the rules, 72 reached it and 70 of those were
+correct. That is 38.30% coverage and 97.22% conditional accuracy on those
+72 suggestions. The other 116 require review. Neither number measures Gemini.
+
+**Study exercise.** Compare the confusion matrix for Shopping and Others.
+After scoring, the serving estimator is refit on all 263 names. Never load
+a joblib file supplied by a user, since deserialization can execute code.
+
+```sh
+ml/.venv/bin/python -m ml.training.train
+ml/.venv/bin/python -m pytest ml/tests/test_model.py
+```
