@@ -11,6 +11,7 @@ from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 from ml.classifiers.model import THRESHOLD, save, train
 from ml.classifiers.rules import lookup
 from ml.datasets.data import LABELS, ROOT, SUPPLEMENT, load
+from ml.evaluation.chart import matrix_svg
 from ml.preprocessing.merchant import parse
 
 REPORT = Path(__file__).resolve().parents[1] / "evaluation" / "report.json"
@@ -23,13 +24,13 @@ def family(name):
     return name
 
 
-def evaluate(names, labels, splits, detailed=False):
+def evaluate(names, labels, splits, detailed=False, words_only=False):
     guessed = np.full(len(names), "", dtype=object)
     confidence = np.zeros(len(names))
     overlap = []
     for fit, test in splits:
         overlap.append(len(set(names[fit]) & set(names[test])))
-        model = train(names[fit], labels[fit])
+        model = train(names[fit], labels[fit], words_only=words_only)
         scores = model.predict_proba(names[test])
         guessed[test] = model.classes_[scores.argmax(axis=1)]
         confidence[test] = scores.max(axis=1)
@@ -42,7 +43,25 @@ def evaluate(names, labels, splits, detailed=False):
         assert selected.all() and not any(overlap)
         residual = np.array([not lookup(parse(name)) for name in names])
         accepted = residual & (confidence >= THRESHOLD)
+        # Report only the subset that can reach the classifier in production.
+        correct = y == pred
+        reliability = []
+        for index in range(5):
+            mask = residual & (np.minimum((confidence * 5).astype(int), 4) == index)
+            if mask.any():
+                reliability.append(dict(lower=index / 5, rows=int(mask.sum()),
+                                        confidence=float(confidence[mask].mean()),
+                                        accuracy=float(correct[mask].mean())))
         metrics.update(
+            reliability=reliability,
+            top_label_ece=sum(row["rows"] * abs(row["accuracy"] - row["confidence"])
+                              for row in reliability) / int(residual.sum()),
+            operating_points=[dict(threshold=t, accepted=int((residual & (confidence >= t)).sum()),
+                                   correct=int((residual & correct & (confidence >= t)).sum()))
+                              for t in [0.5, 0.6, 0.7, 0.8, 0.9]],
+            accepted_errors=[dict(merchant=str(n), expected=str(a), predicted=str(b))
+                             for n, a, b in zip(names[accepted & ~correct], y[accepted & ~correct],
+                                                pred[accepted & ~correct])],
             baseline_accuracy=max(Counter(y).values()) / len(y),
             per_class=classification_report(y, pred, labels=LABELS, output_dict=True, zero_division=0),
             confusion_matrix=confusion_matrix(y, pred, labels=LABELS).tolist(),
@@ -66,6 +85,8 @@ def main():
         assert not set(np.array(groups)[fit]) & set(np.array(groups)[test])
     grouped = evaluate(names, labels, splits, detailed=True)
 
+    words_only = evaluate(names, labels, splits, words_only=True)
+
     # Deliberately reproduce a leaky row split for comparison only.
     counts = Counter(parse(name).merchant for group in SUPPLEMENT.values() for name in group)
     for records in json.loads((ROOT / "fixtures.json").read_text()).values():
@@ -79,11 +100,12 @@ def main():
 
     report = dict(sklearn=sklearn.__version__, seed=42, threshold=THRESHOLD, labels=LABELS,
                   sources=audit, unique_class_counts=Counter(labels),
-                  grouped=grouped, random_rows=random_rows)
+                  grouped=grouped, words_only=words_only, random_rows=random_rows)
     REPORT.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    REPORT.with_name("confusion.svg").write_text(matrix_svg(report), encoding="utf-8")
     save(train(names, labels))
-    for key in ("random_rows", "grouped"):
-        print(key, {k: v for k, v in report[key].items() if k not in {"per_class", "confusion_matrix"}})
+    for key in ("random_rows", "words_only", "grouped"):
+        print(key, {k: v for k, v in report[key].items() if k in {"rows", "accuracy", "macro_f1", "accepted", "accepted_correct", "review"}})
 
 
 if __name__ == "__main__":

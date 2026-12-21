@@ -23,3 +23,12 @@ def test_descriptor_signals():
     assert parse("POS/1MG*765432").merchant == "one mg"
     assert parse("UPI/9876543210@okaxis").merchant == ""
     assert parse("UPI/D-MART/DEMO12345").merchant == parse("DMart").merchant
+
+
+def test_reference_formats_do_not_change_the_merchant():
+    assert parse('UPI/SWIGGY/DEMO0').merchant == 'swiggy'
+    assert parse('UPI/LOCAL KIRANA/DEMO2919').merchant == 'local kirana'
+    assert parse('UPI/DR/123456789123/ZOMATO/ICIC').merchant == 'zomato'
+    assert parse('UPI-1MG-12345678').merchant == 'one mg'
+    assert parse("McDonald’s").merchant == 'mcdonalds'
+    assert parse('POS/UBER*123456/PUNE').city == 'pune'

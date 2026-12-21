@@ -20,7 +20,7 @@ test('the signed-in editor uses the real local classifier and respects correctio
   await expect(dialog.getByRole('status')).toContainText('No reliable suggestion')
   await name.fill('Ganesh Pharmacy')
   await suggest.click()
-  await expect(dialog.getByRole('status')).toContainText('Model confidence')
+  await expect(dialog.getByRole('status')).toContainText('Model score')
   await expect(category).toHaveValue('')
   await dialog.getByText('Use Health').click()
   await expect(category).toHaveValue('6')

@@ -13,7 +13,7 @@ ALIASES = {
 }
 CITIES = {"mumbai", "pune", "nashik", "delhi", "bengaluru", "chennai", "hyderabad", "kolkata"}
 AMOUNT = re.compile(r"(?:₹|\binr\b|\brs\.?)\s*([\d,]+(?:\.\d{1,2})?)", re.I)
-REFERENCE = re.compile(r"\b(?:ref|utr|demo)?\d{5,}\b", re.I)
+REFERENCE = re.compile(r"\b(?:demo\d+|(?:ref|utr)?\d{5,})\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -37,6 +37,9 @@ def parse(text: str) -> Descriptor:
     raw = re.sub(r"[^\s/*]+@[^\s/*]+", " ", raw)
     raw = REFERENCE.sub(" ", raw)
     parts = [part.strip() for part in re.split(r"[/*|]", raw)]
+    # Some bank exports append the issuer code after a numeric UPI reference.
+    if parts[0] == "upi" and reference and parts[-1] in {"icic", "hdfc", "sbin", "axis"}:
+        parts.pop()
     city = next((part for part in reversed(parts[1:]) if part in CITIES), None)
     raw = " ".join(part for part in parts if part != city)
     raw = re.sub(r"\b(upi|pos|neft|imps|ach|nach|ecs|autopay|monthly|mandate|dr|cr|ref|utr)\b", " ", raw)

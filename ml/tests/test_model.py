@@ -38,3 +38,15 @@ def test_evaluation_accounting():
     assert sum(map(sum, scores["confusion_matrix"])) == scores["rows"] == 263
     assert scores["accepted"] + scores["review"] == scores["rule_misses"]
     assert report["random_rows"]["shared_names_per_split"][0] > 0
+
+
+def test_operating_points():
+    report = json.loads(REPORT.read_text())
+    full = report["grouped"]
+    assert report["words_only"]["shared_names_per_split"] == [0] * 5
+    assert sum(r["rows"] for r in full["reliability"]) == full["rule_misses"]
+    assert 0 <= full["top_label_ece"] <= 1
+    assert len(full["accepted_errors"]) == full["accepted"] - full["accepted_correct"]
+    chosen = next(p for p in full["operating_points"] if p["threshold"] == THRESHOLD)
+    assert chosen["accepted"] == full["accepted"]
+    assert chosen["correct"] == full["accepted_correct"]
