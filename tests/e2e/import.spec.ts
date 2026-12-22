@@ -100,3 +100,22 @@ test('local notes disambiguate a mixed shop without sending the note or saving i
   await expect(page.getByText('Imported 1 transaction.',{exact:false})).toBeVisible()
   expect(calls.join('')).not.toMatch(/private milk|private shirts|api\/categorise/)
 })
+
+test('credits use local note evidence and never send the payment note for prediction', async ({page}) => {
+  const sent:string[] = []
+  page.on('request',req => { if (req.method()==='POST') sent.push(req.postData() || '') })
+  await page.getByRole('button',{name:'CSV',exact:true}).click()
+  await page.getByLabel('Choose CSV').setInputFiles({name:'credits.csv',mimeType:'text/csv',
+    buffer:Buffer.from('Date,Merchant,Type,Amount,Note\n03/01/25,Swiggy,CR,80,private cashback')})
+  const select = page.getByRole('combobox',{name:'Category',exact:true})
+  await page.getByText('Suggest category').click()
+  await expect(select).toHaveValue('14')
+  await page.getByLabel(/Payment note/).fill('private refund')
+  await page.getByText('Suggest category').click()
+  await expect(select).toHaveValue('15')
+  await page.getByLabel(/Payment note/).fill('private payment')
+  await page.getByText('Suggest category').click()
+  await expect(page.getByText('No confident match. Choose manually.')).toBeVisible()
+  await expect(select).toHaveValue('')
+  expect(sent.join('')).not.toContain('private')
+})

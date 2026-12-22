@@ -102,3 +102,21 @@ async def test_malformed_provider_results_require_review(client, monkeypatch, pa
                         httpx.Response(200, request=httpx.Request("POST", url), json=payload))
     response = await client.post("/predict", json={"description": "Zyqx", "scope": "a", "allow_gemini": True})
     assert response.json()["source"] == "review"
+
+
+async def test_direction_limits_suggestions(client, monkeypatch):
+    monkeypatch.setattr(gemini, 'configured', lambda: True)
+    monkeypatch.setattr(gemini, 'fallback', lambda *args: pytest.fail('Unexpected external fallback'))
+    for text, direction, expected in [
+        ('Salary', 'debit', None), ('Cashback', 'debit', None), ('Refund', 'debit', None),
+        ('Zyqx', 'credit', None), ('Swiggy', 'credit', None), ('Ganesh Pharmacy', 'credit', None),
+        ('Salary', 'credit', 'Income / Allowance'), ('Bank transfer', 'credit', 'Transfers'),
+        ('Cashback', 'credit', 'Rewards'), ('Refund', 'credit', 'Refunds'),
+        ('Zerodha', 'debit', 'Investments')
+    ]:
+        response = await client.post('/predict', json={
+            'description': text, 'direction': direction, 'allow_gemini': True, 'scope': 'local'
+        })
+        assert response.json()['category'] == expected
+        assert not response.json()['gemini_available']
+    assert (await client.post('/predict', json={'description':'Salary', 'direction':'other'})).status_code == 422
