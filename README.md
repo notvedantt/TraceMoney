@@ -32,9 +32,16 @@ branch conventions and pre-merge checks.
 
 ## Transaction categorisation
 
-The [Phase 3 interview notebook](docs/phase-3-study.md) explains the commits,
-design decisions, failure cases and experiments. The service uses only the
-repository's synthetic fixtures and curated examples for training.
+The local classifier supports 16 categories. To upgrade an existing database,
+run [db/expand_categories.sql](db/expand_categories.sql) in the Supabase SQL
+editor. This adds Income / Allowance, Rewards, Refunds and Investments. It
+preserves existing IDs and transaction labels. Fresh installations include
+the new categories. Retrain the local model and restart the service after upgrading.
+
+Training uses synthetic fixtures, curated examples and
+[Indian payment descriptions from eight MIT-licensed projects](ml/datasets/india/README.md).
+The [Phase 3 interview notebook](docs/phase-3-study.md) covers the original
+12-category implementation.
 
 ### Start the optional local service
 
@@ -72,8 +79,8 @@ restricted to `generativelanguage.googleapis.com`. Never publish it in a
 `ml/.venv/bin/python -m ml.api.models` to check the available generation models,
 select a supported text Flash model from [AI Studio](https://aistudio.google.com/),
 and set `GEMINI_MODEL` to its exact ID without `models/`. Restart Uvicorn.
-A short eligible name can be sent to Google only when local inference abstains
-and the user explicitly requests it. Costs and data processing terms depend
+The manual expense editor can send a short eligible name to Google only when
+local inference abstains and the user explicitly requests it. Costs and data processing terms depend
 on the provider account. Keep the fallback disabled for sensitive inputs.
 Automated tests simulate Gemini responses. See [section 8 of the study guide](docs/phase-3-study.md#8-verify-the-live-gemini-fallback) for the live check and model setup.
 
@@ -86,15 +93,20 @@ No hosted database credentials are used by these steps.
 
 | Classifier evaluation | Test predictions | Accuracy | Macro F1 |
 |---|---:|---:|---:|
-| Word and character features, grouped by merchant | 342 | 70.76% | 0.728 |
-| Words only, same groups | 342 | 66.08% | 0.704 |
-| Repeated rows, random split with 33 shared names | 722 | 96.40% | 0.838 |
+| Word and character features, grouped by merchant | 10,262 | 97.82% | 0.977 |
+| Words only, same groups | 10,262 | 88.35% | 0.889 |
 
-Five folds give each synthetic or curated merchant one held-out prediction.
-For the 267 names without rule matches, the model suggested 109 categories at
-the 0.70 threshold. Of these, 107 were correct and 158 additional names went
-to manual review. These figures exclude browser rules, Gemini and personal history. Real
-statement accuracy, API savings and RAG performance remain unmeasured.
+The loader retained 9,858 distinct public inputs and combined them with 404
+project examples. Five folds hold out each of 8,803 groups once. A group
+combines the same parsed merchant across payment methods and, for selected
+brands, related names. Similar synthetic templates can still appear in
+multiple folds. Rewards has only 18 examples and Refunds has 35.
+
+The table scores each model's top prediction. Of 9,918 inputs without an exact
+rule match, 9,589 met the 0.70 confidence threshold, including 9,519 correct
+suggestions. The remaining 329 went to review. This synthetic evaluation
+excludes payment direction, browser rules, personal history and Gemini.
+It cannot establish accuracy on real bank statements.
 
 ## Data entry
 
@@ -112,8 +124,10 @@ suggestions use merchant names with the local classifier or previous choices.
 For expenses, a clear payment note can distinguish groceries from shopping
 at a mixed store. The browser checks the note, prior manual choices and shop
 name before requesting an ML suggestion. Imported payment notes stay in the
-preview. Manual transaction notes are saved as usual. Incoming payments with
-no consistent personal category require review. The import flow never requests Gemini. A match on date, direction, amount and
+preview. Manual transaction notes are saved as usual. The local model limits
+credit suggestions to income, rewards, refunds and transfers. For example, a
+restaurant credit alone is insufficient evidence for Food & Dining. The import
+flow never requests Gemini. A match on date, direction, amount and
 merchant starts unchecked. Within one statement, distinct transaction times
 distinguish repeated payments. Confirm genuine repeats yourself. Two independent
 imports submitted simultaneously can still overlap. Test with redacted
