@@ -1,0 +1,61 @@
+import { test, expect } from '@playwright/test'
+
+test.beforeEach(async ({page}) => {
+  await page.goto('/import')
+  await expect(page).toHaveURL('/login')
+  await page.locator('[name=email]').fill('demo@example.test')
+  await page.locator('[name=password]').fill('fixture-only')
+  await page.locator('[type=submit]').click()
+  await expect(page).toHaveURL('/dashboard')
+  await page.getByRole('link',{name:'Import',exact:true}).click()
+  await expect(page).toHaveURL('/import')
+})
+
+test('mobile SMS preview keeps raw alerts private and saves a reviewed category', async ({page}) => {
+  await page.setViewportSize({width:320,height:800})
+  const fits = async () => {
+    expect(await page.locator('main').evaluate(el => el.scrollWidth <= el.clientWidth+1)).toBe(true)
+  }
+  const sent:string[] = []
+  page.on('request', req => {if (req.method()==='POST') sent.push(req.postData() || '')})
+  await fits()
+  const input = page.getByLabel('Paste a bank alert')
+  await input.fill('OTP for ₹40')
+  await page.getByRole('button',{name:'Preview'}).click()
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('completed debit')
+  await input.fill('A/c XXXXX1234 debited by Rs 180.00 on 21-05-2026 by UPI Ref No 654321')
+  await page.getByRole('button',{name:'Preview'}).click()
+  await expect(page.getByText('Fix or uncheck row 1')).toBeVisible()
+  await page.getByLabel('Merchant or payer').fill('Ganesh Pharmacy')
+  await page.getByRole('button',{name:'Suggest category'}).click()
+  await expect(page.getByRole('combobox',{name:'Category',exact:true})).toHaveValue('6')
+  await fits()
+  await page.getByRole('button',{name:'Import 1 transaction'}).click()
+  await expect(page.getByText('Imported 1 transaction.',{exact:false})).toBeVisible()
+  expect(sent.join('')).not.toMatch(/XXXXX1234|654321/)
+  await page.getByText('View transactions').click()
+  await expect(page.getByRole('button',{name:'Ganesh Pharmacy'}).first()).toBeVisible()
+})
+
+test('CSV import skips repeats, accepts corrections and flags existing ledger matches', async ({page}) => {
+  const file = { name:'example.csv', mimeType:'text/csv',
+    buffer:Buffer.from('Date,Merchant,Debit,Credit\n20/05/26,Market,23.50,\n20/05/26,market,23.5,\n31/04/26,Refund,,40') }
+  const choose = async () => {
+    await page.getByRole('button',{name:'CSV',exact:true}).click()
+    await page.getByLabel('Choose CSV').setInputFiles(file)
+  }
+  await choose()
+  await expect(page.getByLabel('Include row 2')).not.toBeChecked()
+  await page.getByLabel('Include row 1').uncheck()
+  await expect(page.getByLabel('Include row 2')).not.toBeChecked()
+  await page.getByLabel('Include row 1').check()
+  await page.getByLabel('Date',{exact:true}).nth(2).fill('2026-05-23')
+  await page.getByRole('button',{name:'Import 2 transactions'}).click()
+  await expect(page.getByText('Imported 2 transactions.',{exact:false})).toBeVisible()
+  await choose()
+  await expect(page.getByText('Matches ledger')).toHaveCount(2)
+  await expect(page.getByLabel('Include row 1')).not.toBeChecked()
+  await page.getByRole('button',{name:'Discard preview'}).click()
+  await page.getByRole('link',{name:'Manual entry'}).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+})

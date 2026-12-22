@@ -49,6 +49,13 @@ createServer(async (req, res) => {
     let body = ''
     for await (const chunk of req) body += chunk
     const entry = JSON.parse(body)
+    if (req.method === 'POST' && Array.isArray(entry)) {
+      if (entry.some(row => row.user_id !== user.id || 'raw_description' in row)) return send({}, 403)
+      if (entry.some(row => transactions.some(saved => saved.id === row.id))) return send({code:'23505'}, 409)
+      transactions.push(...entry.map(row => ({ ...row, amount:Number(row.amount),
+        categories:row.category_id === 1 ? category : null })))
+      return send(null, 201)
+    }
     if (req.method === 'POST' && entry.user_id !== user.id) return send({}, 403)
     transactions = [{ ...entry, id, amount: Number(entry.amount), categories: entry.category_id === 1 ? category : null }]
   }
