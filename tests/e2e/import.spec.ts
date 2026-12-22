@@ -115,7 +115,65 @@ test('credits use local note evidence and never send the payment note for predic
   await expect(select).toHaveValue('15')
   await page.getByLabel(/Payment note/).fill('private payment')
   await page.getByText('Suggest category').click()
-  await expect(page.getByText('No confident match. Choose manually.')).toBeVisible()
+  await expect(page.getByText('No reliable suggestion. Choose manually.')).toBeVisible()
   await expect(select).toHaveValue('')
   expect(sent.join('')).not.toContain('private')
+})
+
+test('assisted preview limits requests to selected blank categories and respects local decisions', async ({page}) => {
+  const calls:unknown[] = []
+  page.on('request',req => { if (req.url().endsWith('/api/categorise')) calls.push(req.postDataJSON()) })
+  await page.getByRole('button',{name:'CSV',exact:true}).click()
+  await page.getByLabel('Choose CSV').setInputFiles({name:'sample.csv',mimeType:'text/csv',
+    buffer:Buffer.from(['Date,Merchant,Type,Amount,Note',
+      '03/01/25,Zyqx,CR,80,private detail',
+      '04/01/25,Zyqx,DR,70,private detail',
+      '05/01/25,Zyqx,DR,75,milk',
+      '06/01/25,Excluded,DR,50,private detail',
+      '07/01/25,Manual,DR,65,private detail',
+      '08/01/25,Azure Taqueria,DR,10,private detail',
+      '09/01/25,Zyqx,DR,51,private detail'].join('\n'))})
+  const categories = page.getByRole('combobox',{name:'Category',exact:true})
+  await page.getByLabel('Include row 4').uncheck()
+  await categories.nth(4).selectOption('3')
+  const assist = page.getByLabel('Use Gemini when unsure')
+  await expect(assist).not.toBeChecked()
+  await assist.check()
+  await page.getByText('Suggest for uncategorized rows on this page (5)').click()
+  await expect(page.getByText('Gemini paused for this batch.',{exact:false})).toBeVisible()
+  await expect(page.getByText('Gemini reached its request limit.',{exact:false})).toBeVisible()
+  await expect(page.getByText('Gemini suggestion.',{exact:true})).toHaveCount(2)
+  for (const [i,value] of ['14','6','8','','3','',''].entries()) {
+    await expect(categories.nth(i)).toHaveValue(value)
+  }
+  expect(calls).toEqual([
+    {merchant:'Zyqx', type:'credit', allowGemini:true},
+    {merchant:'Zyqx', type:'debit', allowGemini:true},
+    {merchant:'Azure Taqueria', type:'debit', allowGemini:true},
+    {merchant:'Zyqx', type:'debit', allowGemini:false}
+  ])
+  await categories.nth(0).selectOption('3')
+  await expect(page.getByText('Gemini suggestion.',{exact:true})).toHaveCount(1)
+})
+
+test('stopping suggestions prevents subsequent rows from being sent', async ({page}) => {
+  await page.getByRole('button',{name:'CSV',exact:true}).click()
+  await page.getByLabel('Choose CSV').setInputFiles({name:'stop.csv',mimeType:'text/csv',
+    buffer:Buffer.from('Date,Merchant,Type,Amount\n03/01/25,Zyqx,CR,80\n04/01/25,Zyqx,DR,75')})
+  let requests = 0
+  let release!: () => void
+  const hold = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/api/categorise', async route => {
+    requests++
+    await hold
+    await route.abort()
+  })
+  await page.getByLabel('Use Gemini when unsure').check()
+  const batch = page.getByText('Suggest for uncategorized rows on this page (2)')
+  await batch.click()
+  await expect.poll(() => requests).toBe(1)
+  await page.getByText('Stop suggestions').click()
+  await expect(batch).toBeEnabled()
+  release()
+  expect(requests).toBe(1)
 })
