@@ -12,11 +12,15 @@ BRANDS = {
     "Groceries": "bigbasket|blinkit|d mart|zepto|natures basket|country delight|swiggy instamart",
     "Travel": "irctc|makemytrip|goibibo|yatra|air india|indigo airlines",
     "Education": "udemy|coursera",
-    "Transfers": "salary|salary credit|payroll deposit|bank transfer",
+    "Transfers": "bank transfer|self transfer|account transfer|funds transfer",
+    "Income / Allowance": "salary|salary credit|payroll deposit|bank interest|interest credit|family allowance|monthly allowance|pension credit|stipend",
+    "Investments": "zerodha|groww|upstox|mutual fund sip|ppf contribution|fixed deposit",
+    "Rewards": "cashback|cash back|cashback credit|rewards credit|reward points redemption",
+    "Refunds": "refund|refund credit|payment reversal|reversal|purchase refund",
     "Others": "atm withdrawal|bank charges",
 }
 RULES = {name: label for label, names in BRANDS.items() for name in names.split("|")}
 
 
 def lookup(desc: Descriptor):
-    return "Transfers" if desc.salary else RULES.get(desc.merchant)
+    return "Income / Allowance" if desc.salary else RULES.get(desc.merchant)

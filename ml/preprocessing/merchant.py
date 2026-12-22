@@ -24,10 +24,16 @@ class Descriptor:
     amount: str | None
     city: str | None
     reference: str | None
+    rail: str
+
+    @property
+    def features(self) -> str:
+        return (self.rail + ' ' + self.merchant).strip()
 
 
 def parse(text: str) -> Descriptor:
     raw = unicodedata.normalize("NFKC", text).casefold()
+    rail = re.match(r"^\s*(upi|neft|imps|ach|nach|pos|rtgs|bbps)\b", raw)
     amount = AMOUNT.search(raw)
     raw = AMOUNT.sub(" ", raw)
     reference = REFERENCE.search(raw)
@@ -42,10 +48,10 @@ def parse(text: str) -> Descriptor:
         parts.pop()
     city = next((part for part in reversed(parts[1:]) if part in CITIES), None)
     raw = " ".join(part for part in parts if part != city)
-    raw = re.sub(r"\b(upi|pos|neft|imps|ach|nach|ecs|autopay|monthly|mandate|dr|cr|ref|utr)\b", " ", raw)
+    raw = re.sub(r"\b(upi|pos|neft|imps|ach|nach|rtgs|bbps|ecs|autopay|monthly|mandate|dr|cr|ref|utr)\b", " ", raw)
     name = " ".join(re.sub(r"[\W_]+", " ", raw).split())
     if not any(c.isalpha() for c in name):
         name = ""
     return Descriptor(ALIASES.get(name, name), recurring, salary,
                       amount[1].replace(",", "") if amount else None,
-                      city, reference[0] if reference else None)
+                      city, reference[0] if reference else None, rail[1] if rail else '')

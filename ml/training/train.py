@@ -6,11 +6,11 @@ from pathlib import Path
 import numpy as np
 import sklearn
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
-from sklearn.model_selection import StratifiedGroupKFold, train_test_split
+from sklearn.model_selection import StratifiedGroupKFold
 
 from ml.classifiers.model import THRESHOLD, save, train
 from ml.classifiers.rules import lookup
-from ml.datasets.data import LABELS, ROOT, SUPPLEMENT, load
+from ml.datasets.data import LABELS, load
 from ml.evaluation.chart import matrix_svg
 from ml.preprocessing.merchant import parse
 
@@ -18,7 +18,9 @@ REPORT = Path(__file__).resolve().parents[1] / "evaluation" / "report.json"
 
 
 def family(name):
-    for brand in ("amazon", "jio", "metro", "salary", "payroll"):
+    name = parse(name).merchant
+    for brand in ("amazon", "jio", "metro", "salary", "payroll", "swiggy", "zomato",
+                  "ola", "uber", "flipkart", "zerodha", "groww", "netflix", "spotify"):
         if brand in name.split():
             return brand
     return name
@@ -87,24 +89,13 @@ def main():
 
     words_only = evaluate(names, labels, splits, words_only=True)
 
-    # Deliberately reproduce a leaky row split for comparison only.
-    counts = Counter(parse(name).merchant for group in SUPPLEMENT.values() for name in group)
-    for records in json.loads((ROOT / "fixtures.json").read_text()).values():
-        for row in records:
-            counts[parse(row["merchant"]).merchant] += row["frequency"]
-    assert counts.total() == sum(source["rows"] for source in audit.values())
-    repeated = np.array(list(counts.elements()))
-    targets = np.array([samples[name] for name in repeated])
-    split = train_test_split(np.arange(len(repeated)), test_size=0.2, random_state=42, stratify=targets)
-    random_rows = evaluate(repeated, targets, [split])
-
     report = dict(sklearn=sklearn.__version__, seed=42, threshold=THRESHOLD, labels=LABELS,
                   sources=audit, unique_class_counts=Counter(labels),
-                  grouped=grouped, words_only=words_only, random_rows=random_rows)
+                  grouped=grouped, words_only=words_only, groups=len(set(groups)))
     REPORT.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     REPORT.with_name("confusion.svg").write_text(matrix_svg(report), encoding="utf-8")
     save(train(names, labels))
-    for key in ("random_rows", "words_only", "grouped"):
+    for key in ("words_only", "grouped"):
         print(key, {k: v for k, v in report[key].items() if k in {"rows", "accuracy", "macro_f1", "accepted", "accepted_correct", "review"}})
 
 

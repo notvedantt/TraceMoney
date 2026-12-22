@@ -40,11 +40,15 @@
     "Campus Stationery", "Book Depot", "Physics Classes", "School Tuition Fees", "Exam Form Fees"
   ],
   "Transfers": [
-    "Bank Transfer", "Family Support", "Salary Credit", "Payroll Deposit", "Savings Transfer", "Friend Repayment", "Monthly Salary", "Pocket Money", "Personal Transfer", "Office Reimbursement", "Loan Repayment", "Account Transfer", "Employer Payroll", "Shared Expense Settlement", "Family Remittance", "Travel Reimbursement", "Funds Transfer", "Overseas Remittance",
-    "Shared Flat Settlement", "Monthly Allowance", "Personal Remittance", "Sibling Transfer", "Family Allowance"
+    "Bank Transfer", "Family Support", "Savings Transfer", "Friend Repayment", "Personal Transfer", "Office Reimbursement", "Loan Repayment", "Account Transfer", "Shared Expense Settlement", "Family Remittance", "Travel Reimbursement", "Funds Transfer", "Overseas Remittance",
+    "Shared Flat Settlement", "Personal Remittance", "Sibling Transfer"
   ],
   "Others": [
     "ATM Withdrawal", "Bank Charges", "Processing Fee", "Charity Donation", "Annual Card Fee", "Cash Withdrawal", "Service Charges", "Animal Shelter Donation", "Community Fund", "ATM Cash", "Bank Penalty", "Late Fee", "Relief Fund", "Postal Service", "Miscellaneous", "Customs Duty", "Tax Payment", "Convenience Fee",
     "Account Maintenance Fee", "Debit Card Charges", "Stamp Duty", "Bank Service Fee", "Cash Deposit"
-  ]
+  ],
+  "Income / Allowance": ["Salary Credit", "Payroll Deposit", "Monthly Salary", "Pocket Money", "Employer Payroll", "Monthly Allowance", "Family Allowance", "Salary Deposit", "Bank Interest", "Interest Paid", "Monthly Stipend", "Pension Credit", "Freelance Income", "Savings Interest", "Dividend Credit", "Scholarship Credit", "Allowance Received", "Wages Received"],
+  "Rewards": ["Cashback", "Cash Back Reward", "Rewards Credit", "Shopping Cashback", "Card Rewards", "Bonus Points Redemption", "UPI Cashback", "Reward Points Credit", "Welcome Reward", "Loyalty Points Redemption", "Reward Payout", "Cashback Received", "Referral Reward", "Wallet Cashback", "Fuel Rewards", "Promotional Cashback", "Card Cashback Credit", "Rewards Redemption"],
+  "Refunds": ["Refund", "Refund Credit", "Returned Payment", "Purchase Refund", "Transaction Reversal", "Reversal", "UPI Reversal", "Credit Card Refund", "Refund Received", "Cancellation Refund", "Merchant Refund", "Reversed Payment", "Failed Transfer Reversal", "Railway Ticket Refund", "Order Refund", "Refund Processed", "UPI Refund", "Payment Reversal"],
+  "Investments": ["Mutual Fund SIP", "SIP Instalment", "Stock Purchase", "Equity Investment", "Index Fund", "Recurring Deposit", "Brokerage Investment", "NPS Contribution", "PPF Contribution", "Fixed Deposit", "Systematic Investment Plan", "ETF Investment", "Demat Account Funding", "Government Bond Purchase", "Gold ETF", "Equity Mutual Fund", "Groww", "Zerodha"]
 }

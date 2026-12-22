@@ -20,6 +20,17 @@ test('fresh schema, annual ledger and user isolation', async t => {
     grant usage on schema auth to authenticated;
   `)
   await db.exec(await readFile('supabase_schema.sql', 'utf8'))
+  await t.test('category upgrade adds four choices once and preserves existing IDs', async () => {
+    const migration = await readFile('db/expand_categories.sql', 'utf8')
+    const all = await db.query('select name, icon, color from categories order by name')
+    assert.equal(all.rows.length, 16)
+    await db.exec('delete from categories where id > 12')
+    const legacy = await db.query('select id, name from categories order by id')
+    await db.exec(migration)
+    await db.exec(migration)
+    assert.deepEqual((await db.query('select name, icon, color from categories order by name')).rows, all.rows)
+    assert.deepEqual((await db.query('select id, name from categories where id <= 12 order by id')).rows, legacy.rows)
+  })
   await db.exec(`insert into auth.users(id) values ('${owner}'), ('${other}')`)
   const seed = await readFile('db/demo.sql', 'utf8')
   await db.exec(seed)
@@ -30,6 +41,8 @@ test('fresh schema, annual ledger and user isolation', async t => {
     min(date)::text first, max(date)::text last, count(*) filter(where type='credit')::int salaries
     from transactions`), [{total:2968, days:365, first:'2026-01-01', last:'2026-12-31', salaries:12}])
   assert.deepEqual(await rows('select count(*)::int n from budgets'), [{n:36}])
+  assert.deepEqual(await rows(`select count(*)::int n from transactions t join categories c on t.category_id=c.id
+    where merchant='Salary' and c.name='Income / Allowance'`), [{n:12}])
   await t.test('analytics agrees with SQL on the full demo year', async () => {
     const expenses = await rows(`select date::text, amount::float, merchant, is_recurring,
       json_build_object('name', c.name) categories from transactions t

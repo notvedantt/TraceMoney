@@ -41,7 +41,7 @@ begin
   insert into public.transactions(user_id,amount,type,category_id,merchant,date,is_recurring)
   select demo_user, amount, kind, c.id, merchant, month_start::date + offset_days, true
   from generate_series(first_day::timestamp,first_day+interval '11 months',interval '1 month') month_start
-  cross join (values ('Salary','credit',95000,'Transfers',0), ('Rent','debit',18000,'Utilities',2),
+  cross join (values ('Salary','credit',95000,'Income / Allowance',0), ('Rent','debit',18000,'Utilities',2),
                      ('Netflix','debit',499,'Subscriptions',8), ('Jio','debit',399,'Utilities',14)
              ) recurring(merchant,kind,amount,category,offset_days)
   join public.categories c on c.name=category;

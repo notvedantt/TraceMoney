@@ -17,7 +17,7 @@ def train(names, labels, *, words_only=False):
     words = TfidfVectorizer(ngram_range=(1, 2), max_features=5000, sublinear_tf=True)
     features = words if words_only else FeatureUnion([
         ("words", words),
-        ("characters", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), max_features=5000)),
+        ("characters", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), max_features=16000)),
     ])
     base = Pipeline([("tfidf", features), ("svc", LinearSVC(C=1, class_weight="balanced", random_state=42))])
     # Keep the vectorizers inside the folds used to learn sigmoid calibration.
@@ -39,7 +39,7 @@ def predict(model, text):
                   recurring=desc.recurring, salary=desc.salary)
     if label or not desc.merchant:
         return result
-    probabilities = model.predict_proba([desc.merchant])[0]
+    probabilities = model.predict_proba([desc.features])[0]
     best = probabilities.argmax()
     score = float(probabilities[best])
     result["confidence"] = score

@@ -6,10 +6,10 @@ def matrix_svg(report):
     labels = report["labels"]
     matrix = report["grouped"]["confusion_matrix"]
     cells = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="920" height="850" viewBox="0 0 920 850" role="img">',
-        '<title>Out-of-fold category predictions on synthetic merchants</title>',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1150" height="1050" viewBox="0 0 1150 1050" role="img">',
+        '<title>Out-of-fold category predictions on synthetic descriptions</title>',
         '<desc>Rows show true categories and columns predictions. Darker cells indicate higher row percentages.</desc>',
-        '<rect width="920" height="850" fill="#fafaf8"/>',
+        '<rect width="1150" height="1050" fill="#fafaf8"/>',
         '<g font-family="sans-serif" fill="#0f2137">',
         '<text x="30" y="44" font-weight="bold" font-size="24">Where the classifier makes mistakes</text>',
         '<text x="30" y="74" font-size="15">Actual category down the left · Predicted category across the top · Counts shaded by row share</text>',
@@ -26,6 +26,6 @@ def matrix_svg(report):
                          f'fill="#1549a3" fill-opacity="{0.04 + share * 0.96:.3f}"/>')
             if count:
                 cells.append(f'<text x="{pos+26}" y="{y+5}" text-anchor="middle" fill="{color}">{count}</text>')
-    cells.append('<text x="30" y="824" font-size="14">Five grouped folds · Model only · Blank cells are zero · Diagonal cells are correct predictions</text>')
+    cells.append('<text x="30" y="1024" font-size="14">Five grouped folds · Model only · Blank cells are zero · Diagonal cells are correct predictions</text>')
     cells.append('</g></svg>')
     return "\n".join(cells) + "\n"

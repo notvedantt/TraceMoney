@@ -5,7 +5,7 @@ import pytest
 
 from ml.classifiers.model import ARTIFACT, THRESHOLD, predict
 from ml.classifiers.rules import RULES
-from ml.datasets.data import LABELS
+from ml.datasets.data import LABELS, load
 from ml.training.train import REPORT
 
 
@@ -35,9 +35,9 @@ def test_evaluation_accounting():
     report = json.loads(REPORT.read_text())
     scores = report["grouped"]
     assert scores["shared_names_per_split"] == [0] * 5
-    assert sum(map(sum, scores["confusion_matrix"])) == scores["rows"] == 342
+    assert sum(map(sum, scores["confusion_matrix"])) == scores["rows"] == len(load()[0])
     assert scores["accepted"] + scores["review"] == scores["rule_misses"]
-    assert report["random_rows"]["shared_names_per_split"][0] > 0
+    assert report["groups"] < scores["rows"]
 
 
 def test_operating_points():
