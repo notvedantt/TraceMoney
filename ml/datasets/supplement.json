@@ -1,38 +1,50 @@
 {
   "Food & Dining": [
-    "Udupi Cafe", "Punjab Restaurant", "Gokul Dhaba", "Asha Bakery", "Cafe Coffee Day", "Pizza Hut", "Nandu Tiffin", "Sagar Sweets", "Malabar Kitchen", "Chennai Dosa House", "Raju Tea Stall", "Konkan Restaurant", "Brew Coffee", "Hilltop Cafe", "City Bakery", "KFC", "Subway", "Annapurna Mess", "Royal Biryani", "Meera Tiffin"
+    "Udupi Cafe", "Punjab Restaurant", "Gokul Dhaba", "Asha Bakery", "Cafe Coffee Day", "Pizza Hut", "Nandu Tiffin", "Sagar Sweets", "Malabar Kitchen", "Chennai Dosa House", "Raju Tea Stall", "Konkan Restaurant", "Brew Coffee", "Hilltop Cafe", "City Bakery", "KFC", "Subway", "Annapurna Mess", "Royal Biryani", "Meera Tiffin",
+    "Campus Canteen", "Sahyadri Tea Centre", "Corner Chaat Bhandar", "Vinayak Snacks", "Bengal Sweet House", "Central Cafeteria", "Masala Vada Pav", "Shanti Bhojanalaya", "Nagar Juice Centre", "Evening Sandwich Stall", "Canteen Services", "Anand Lunch Home"
   ],
   "Transport": [
-    "Delhi Metro", "City Bus", "Namma Yatri", "Red Cab", "Blue Taxi", "Airport Taxi", "Express Toll", "Shell Petrol", "City Auto", "Shivneri Bus", "Quick Cab", "Mumbai Parking", "Bharat Petroleum", "Airport Parking", "Fastag Toll Plaza", "Pune Auto"
+    "Delhi Metro", "City Bus", "Namma Yatri", "Red Cab", "Blue Taxi", "Airport Taxi", "Express Toll", "Shell Petrol", "City Auto", "Shivneri Bus", "Quick Cab", "Mumbai Parking", "Bharat Petroleum", "Airport Parking", "Fastag Toll Plaza", "Pune Auto",
+    "Urban Rickshaw", "College Bus Pass", "City Fuel Station", "Auto Rickshaw Fare", "Bus Depot Tickets"
   ],
   "Shopping": [
-    "Croma", "Tata Cliq", "Meesho", "Ajio", "Vijay Electronics", "Silver Fashion", "Urban Clothing", "Liberty Shoes", "Fashion Street", "Westside", "Max Fashion", "Titan Watches", "Smart Electronics", "Cotton Clothing", "Bata Shoes", "Everyday Apparel"
+    "Croma", "Tata Cliq", "Meesho", "Ajio", "Vijay Electronics", "Silver Fashion", "Urban Clothing", "Liberty Shoes", "Fashion Street", "Westside", "Max Fashion", "Titan Watches", "Smart Electronics", "Cotton Clothing", "Bata Shoes", "Everyday Apparel",
+    "Aarav Garments", "New Mobile Accessories", "Kaveri Textiles", "Nagar Footwear", "Sona Jewellers", "Kitchen Utensils", "Narmada Hardware Store", "Urban Tailors", "Variety Gift Shop", "Valley Handloom", "New Phone Cases", "Janata Readymades"
   ],
   "Subscriptions": [
-    "YouTube Premium", "Disney Hotstar", "JioCinema Premium", "Apple Music", "Audible Membership", "Cloud Storage Plan", "Music Plus", "Sony Liv", "Video Streaming", "News Subscription", "Magazine Subscription", "Gym Membership", "Zee5", "Office Software Plan", "Digital Newspaper Subscription", "Sports Streaming", "Fitness Membership", "Canva Pro"
+    "YouTube Premium", "Disney Hotstar", "JioCinema Premium", "Apple Music", "Audible Membership", "Cloud Storage Plan", "Music Plus", "Sony Liv", "Video Streaming", "News Subscription", "Magazine Subscription", "Gym Membership", "Zee5", "Office Software Plan", "Digital Newspaper Subscription", "Sports Streaming", "Fitness Membership", "Canva Pro",
+    "Monthly Fitness Plan", "Podcast Membership", "Online Premium Subscription", "Cloud Backup Plan", "Music Streaming Plan"
   ],
   "Entertainment": [
-    "INOX Cinema", "Carnival Cinemas", "Star Theatre", "City Bowling", "Comedy Club", "Fun Arcade", "Wonderla", "Music Festival", "Concert Tickets", "Live Comedy", "Water Park", "Riverfront Theatre", "Plaza Cinema", "Games Arcade", "Sunset Concert", "Movie Tickets", "Ocean Park", "Galaxy Bowling"
+    "INOX Cinema", "Carnival Cinemas", "Star Theatre", "City Bowling", "Comedy Club", "Fun Arcade", "Wonderla", "Music Festival", "Concert Tickets", "Live Comedy", "Water Park", "Riverfront Theatre", "Plaza Cinema", "Games Arcade", "Sunset Concert", "Movie Tickets", "Ocean Park", "Galaxy Bowling",
+    "Adventure Park", "City Multiplex", "Movie House", "Arts Theatre", "Carnival Rides"
   ],
   "Health": [
-    "MedPlus Pharmacy", "Care Hospital", "Smile Dental Clinic", "Ruby Diagnostics", "Family Clinic", "City Hospital", "Sunrise Medical Store", "Life Pharmacy", "Wellness Chemist", "Eye Hospital", "Health Lab", "Pathology Lab", "Aarogya Clinic", "Metro Diagnostics", "Neighbourhood Chemist", "Dental Care", "Park Medical Store", "Fortis"
+    "MedPlus Pharmacy", "Care Hospital", "Smile Dental Clinic", "Ruby Diagnostics", "Family Clinic", "City Hospital", "Sunrise Medical Store", "Life Pharmacy", "Wellness Chemist", "Eye Hospital", "Health Lab", "Pathology Lab", "Aarogya Clinic", "Metro Diagnostics", "Neighbourhood Chemist", "Dental Care", "Park Medical Store", "Fortis",
+    "Central Medicals", "City Polyclinic", "Care Pathology", "Health Pharmacy Store", "New Drug House"
   ],
   "Utilities": [
-    "City Electricity Bill", "Water Supply Board", "Power Bill", "Home Gas", "Local Broadband", "Vi Recharge", "BSNL Mobile", "Fibre Internet", "Housing Rent", "Electricity Board", "Municipal Water Bill", "Mobile Recharge", "Bharat Gas", "Cable Bill", "Apartment Rent", "Home Internet", "Tata Power", "Indane LPG"
+    "City Electricity Bill", "Water Supply Board", "Power Bill", "Home Gas", "Local Broadband", "Vi Recharge", "BSNL Mobile", "Fibre Internet", "Housing Rent", "Electricity Board", "Municipal Water Bill", "Mobile Recharge", "Bharat Gas", "Cable Bill", "Apartment Rent", "Home Internet", "Tata Power", "Indane LPG",
+    "Apartment Maintenance", "Municipal Gas Bill", "Prepaid Data Recharge", "Home Fibre Plan", "Electric Meter Bill"
   ],
   "Groceries": [
-    "More Supermarket", "Fresh Vegetables", "Shree Kirana", "City Grocery", "Farm Fresh Dairy", "Fruit Market", "Neighbourhood Supermarket", "Green Grocers", "Sahyadri Vegetables", "Organic Grocery", "Milk Basket", "Country Delight", "Daily Dairy", "Farmers Market", "Asha Kirana", "Fresh Fruits", "Star Bazaar", "Grocery Mart"
+    "More Supermarket", "Fresh Vegetables", "Shree Kirana", "City Grocery", "Farm Fresh Dairy", "Fruit Market", "Neighbourhood Supermarket", "Green Grocers", "Sahyadri Vegetables", "Organic Grocery", "Milk Basket", "Country Delight", "Daily Dairy", "Farmers Market", "Asha Kirana", "Fresh Fruits", "Star Bazaar", "Grocery Mart",
+    "Pooja Kirana Store", "Nagar Kiryana", "Valley Fresh Produce", "Sabzi Mandi", "Annapurna Provision Store", "Local Milk Depot", "Aarav Grain Merchants", "Kisan Fruit Centre", "Sahyadri Dairy Farm", "Apna Super Market", "Neighbourhood Ration Store", "Sharma Groceries"
   ],
   "Travel": [
-    "IRCTC", "MakeMyTrip", "Indigo Airlines", "Air India", "Train Reservation", "Taj Hotel", "Sunrise Resort", "Beach Hostel", "Airport Flight Booking", "Yatra", "Goibibo", "Hill View Hotel", "River Resort", "Railway Tickets", "Akasa Air", "Oyo Rooms", "Travel Agency", "Backpackers Hostel", "Flight Tickets", "National Railways"
+    "IRCTC", "MakeMyTrip", "Indigo Airlines", "Air India", "Train Reservation", "Taj Hotel", "Sunrise Resort", "Beach Hostel", "Airport Flight Booking", "Yatra", "Goibibo", "Hill View Hotel", "River Resort", "Railway Tickets", "Akasa Air", "Oyo Rooms", "Travel Agency", "Backpackers Hostel", "Flight Tickets", "National Railways",
+    "Intercity Train Tickets", "Holiday Lodge", "Flight Tickets", "Express Rail Booking", "Travel Agency"
   ],
   "Education": [
-    "Udemy", "Coursera", "Skill Course", "Online Tuition", "Engineering College", "School Fees", "Coaching Institute", "City Book Store", "Science Academy", "College Fees", "Public School", "Maths Tuition", "Learning Centre", "Exam Registration", "Language Course", "University Fees", "Central Library", "Music Academy", "Exam Coaching", "Campus Books"
+    "Udemy", "Coursera", "Skill Course", "Online Tuition", "Engineering College", "School Fees", "Coaching Institute", "City Book Store", "Science Academy", "College Fees", "Public School", "Maths Tuition", "Learning Centre", "Exam Registration", "Language Course", "University Fees", "Central Library", "Music Academy", "Exam Coaching", "Campus Books",
+    "Campus Stationery", "Book Depot", "Physics Classes", "School Tuition Fees", "Exam Form Fees"
   ],
   "Transfers": [
-    "Bank Transfer", "Family Support", "Salary Credit", "Payroll Deposit", "Savings Transfer", "Friend Repayment", "Monthly Salary", "Pocket Money", "Personal Transfer", "Office Reimbursement", "Loan Repayment", "Account Transfer", "Employer Payroll", "Shared Expense Settlement", "Family Remittance", "Travel Reimbursement", "Funds Transfer", "Overseas Remittance"
+    "Bank Transfer", "Family Support", "Salary Credit", "Payroll Deposit", "Savings Transfer", "Friend Repayment", "Monthly Salary", "Pocket Money", "Personal Transfer", "Office Reimbursement", "Loan Repayment", "Account Transfer", "Employer Payroll", "Shared Expense Settlement", "Family Remittance", "Travel Reimbursement", "Funds Transfer", "Overseas Remittance",
+    "Shared Flat Settlement", "Monthly Allowance", "Personal Remittance", "Sibling Transfer", "Family Allowance"
   ],
   "Others": [
-    "ATM Withdrawal", "Bank Charges", "Processing Fee", "Charity Donation", "Annual Card Fee", "Cash Withdrawal", "Service Charges", "Animal Shelter Donation", "Community Fund", "ATM Cash", "Bank Penalty", "Late Fee", "Relief Fund", "Postal Service", "Miscellaneous", "Customs Duty", "Tax Payment", "Convenience Fee"
+    "ATM Withdrawal", "Bank Charges", "Processing Fee", "Charity Donation", "Annual Card Fee", "Cash Withdrawal", "Service Charges", "Animal Shelter Donation", "Community Fund", "ATM Cash", "Bank Penalty", "Late Fee", "Relief Fund", "Postal Service", "Miscellaneous", "Customs Duty", "Tax Payment", "Convenience Fee",
+    "Account Maintenance Fee", "Debit Card Charges", "Stamp Duty", "Bank Service Fee", "Cash Deposit"
   ]
 }

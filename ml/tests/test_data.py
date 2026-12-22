@@ -7,7 +7,7 @@ from ml.preprocessing.merchant import parse
 
 def test_fixture_audit():
     names, audit = load()
-    assert len(names) == 263
+    assert len(names) == 342
     assert audit["mock_data.sql"]["rows"] == 341
     assert audit["db/demo.sql"]["merchants"] == 16
     assert audit["db/demo.sql"]["rows"] == 2968

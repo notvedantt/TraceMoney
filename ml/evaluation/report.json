@@ -49,42 +49,42 @@
       }
     },
     "supplement.json": {
-      "rows": 218,
-      "merchants": 218,
+      "rows": 299,
+      "merchants": 297,
       "labels": {
-        "Food & Dining": 20,
-        "Transport": 16,
-        "Shopping": 16,
-        "Subscriptions": 18,
-        "Entertainment": 18,
-        "Health": 18,
-        "Utilities": 18,
-        "Groceries": 18,
-        "Travel": 20,
-        "Education": 20,
-        "Transfers": 18,
-        "Others": 18
+        "Food & Dining": 32,
+        "Transport": 21,
+        "Shopping": 28,
+        "Subscriptions": 23,
+        "Entertainment": 23,
+        "Health": 23,
+        "Utilities": 23,
+        "Groceries": 30,
+        "Travel": 25,
+        "Education": 25,
+        "Transfers": 23,
+        "Others": 23
       }
     }
   },
   "unique_class_counts": {
-    "Health": 21,
-    "Transfers": 18,
-    "Travel": 20,
-    "Transport": 24,
-    "Utilities": 24,
-    "Shopping": 23,
-    "Subscriptions": 21,
-    "Others": 19,
-    "Food & Dining": 29,
-    "Groceries": 24,
-    "Entertainment": 20,
-    "Education": 20
+    "Shopping": 35,
+    "Groceries": 36,
+    "Health": 26,
+    "Others": 24,
+    "Transfers": 23,
+    "Entertainment": 25,
+    "Travel": 23,
+    "Transport": 29,
+    "Utilities": 29,
+    "Subscriptions": 26,
+    "Food & Dining": 41,
+    "Education": 25
   },
   "grouped": {
-    "rows": 263,
-    "accuracy": 0.6768060836501901,
-    "macro_f1": 0.6931267103488503,
+    "rows": 342,
+    "accuracy": 0.7076023391812866,
+    "macro_f1": 0.7278597617331098,
     "shared_names_per_split": [
       0,
       0,
@@ -96,55 +96,55 @@
       {
         "lower": 0.0,
         "rows": 6,
-        "confidence": 0.15062243815909107,
-        "accuracy": 0.0
+        "confidence": 0.17879120536344026,
+        "accuracy": 0.3333333333333333
       },
       {
         "lower": 0.2,
-        "rows": 34,
-        "confidence": 0.2867158436535248,
-        "accuracy": 0.35294117647058826
+        "rows": 30,
+        "confidence": 0.29233804754609327,
+        "accuracy": 0.3333333333333333
       },
       {
         "lower": 0.4,
-        "rows": 36,
-        "confidence": 0.5096349057803633,
-        "accuracy": 0.7222222222222222
+        "rows": 72,
+        "confidence": 0.505438284276948,
+        "accuracy": 0.6527777777777778
       },
       {
         "lower": 0.6,
-        "rows": 108,
-        "confidence": 0.7125408470383715,
-        "accuracy": 0.9722222222222222
+        "rows": 152,
+        "confidence": 0.715641614706171,
+        "accuracy": 0.9276315789473685
       },
       {
         "lower": 0.8,
-        "rows": 4,
-        "confidence": 0.8237858055992019,
-        "accuracy": 0.75
+        "rows": 7,
+        "confidence": 0.821031517979445,
+        "accuracy": 0.8571428571428571
       }
     ],
-    "top_label_ece": 0.20824080361113995,
+    "top_label_ece": 0.16944123150674978,
     "operating_points": [
       {
         "threshold": 0.5,
-        "accepted": 134,
-        "correct": 126
+        "accepted": 203,
+        "correct": 180
       },
       {
         "threshold": 0.6,
-        "accepted": 112,
-        "correct": 108
+        "accepted": 159,
+        "correct": 147
       },
       {
         "threshold": 0.7,
-        "accepted": 72,
-        "correct": 70
+        "accepted": 109,
+        "correct": 107
       },
       {
         "threshold": 0.8,
-        "accepted": 4,
-        "correct": 3
+        "accepted": 7,
+        "correct": 6
       },
       {
         "threshold": 0.9,
@@ -159,207 +159,207 @@
         "predicted": "Transfers"
       },
       {
-        "merchant": "local broadband",
-        "expected": "Utilities",
+        "merchant": "kitchen utensils",
+        "expected": "Shopping",
         "predicted": "Food & Dining"
       }
     ],
-    "baseline_accuracy": 0.11026615969581749,
+    "baseline_accuracy": 0.11988304093567251,
     "per_class": {
       "Food & Dining": {
-        "precision": 0.39285714285714285,
-        "recall": 0.7586206896551724,
-        "f1-score": 0.5176470588235295,
-        "support": 29.0
+        "precision": 0.46551724137931033,
+        "recall": 0.6585365853658537,
+        "f1-score": 0.5454545454545454,
+        "support": 41.0
       },
       "Transport": {
-        "precision": 0.6363636363636364,
-        "recall": 0.5833333333333334,
-        "f1-score": 0.6086956521739131,
-        "support": 24.0
+        "precision": 0.6666666666666666,
+        "recall": 0.6206896551724138,
+        "f1-score": 0.6428571428571429,
+        "support": 29.0
       },
       "Shopping": {
-        "precision": 0.6875,
-        "recall": 0.4782608695652174,
-        "f1-score": 0.5641025641025641,
-        "support": 23.0
+        "precision": 0.48484848484848486,
+        "recall": 0.45714285714285713,
+        "f1-score": 0.47058823529411764,
+        "support": 35.0
       },
       "Subscriptions": {
-        "precision": 0.7894736842105263,
-        "recall": 0.7142857142857143,
-        "f1-score": 0.75,
-        "support": 21.0
+        "precision": 0.8571428571428571,
+        "recall": 0.6923076923076923,
+        "f1-score": 0.7659574468085106,
+        "support": 26.0
       },
       "Entertainment": {
-        "precision": 0.8333333333333334,
-        "recall": 0.75,
-        "f1-score": 0.7894736842105263,
-        "support": 20.0
+        "precision": 0.875,
+        "recall": 0.84,
+        "f1-score": 0.8571428571428571,
+        "support": 25.0
       },
       "Health": {
-        "precision": 0.8333333333333334,
-        "recall": 0.7142857142857143,
-        "f1-score": 0.7692307692307693,
-        "support": 21.0
+        "precision": 0.8,
+        "recall": 0.7692307692307693,
+        "f1-score": 0.7843137254901961,
+        "support": 26.0
       },
       "Utilities": {
-        "precision": 0.8421052631578947,
-        "recall": 0.6666666666666666,
-        "f1-score": 0.7441860465116279,
-        "support": 24.0
+        "precision": 0.8275862068965517,
+        "recall": 0.8275862068965517,
+        "f1-score": 0.8275862068965517,
+        "support": 29.0
       },
       "Groceries": {
-        "precision": 0.8260869565217391,
-        "recall": 0.7916666666666666,
-        "f1-score": 0.8085106382978723,
-        "support": 24.0
+        "precision": 0.7647058823529411,
+        "recall": 0.7222222222222222,
+        "f1-score": 0.7428571428571429,
+        "support": 36.0
       },
       "Travel": {
-        "precision": 0.4583333333333333,
-        "recall": 0.55,
-        "f1-score": 0.5,
-        "support": 20.0
+        "precision": 0.625,
+        "recall": 0.6521739130434783,
+        "f1-score": 0.6382978723404256,
+        "support": 23.0
       },
       "Education": {
-        "precision": 0.8421052631578947,
+        "precision": 0.7692307692307693,
         "recall": 0.8,
-        "f1-score": 0.8205128205128205,
-        "support": 20.0
+        "f1-score": 0.7843137254901961,
+        "support": 25.0
       },
       "Transfers": {
-        "precision": 0.7692307692307693,
-        "recall": 0.5555555555555556,
-        "f1-score": 0.6451612903225806,
-        "support": 18.0
+        "precision": 0.8421052631578947,
+        "recall": 0.6956521739130435,
+        "f1-score": 0.7619047619047619,
+        "support": 23.0
       },
       "Others": {
-        "precision": 0.875,
-        "recall": 0.7368421052631579,
-        "f1-score": 0.8,
-        "support": 19.0
+        "precision": 0.9545454545454546,
+        "recall": 0.875,
+        "f1-score": 0.9130434782608695,
+        "support": 24.0
       },
-      "accuracy": 0.6768060836501901,
+      "accuracy": 0.7076023391812866,
       "macro avg": {
-        "precision": 0.7321435596249669,
-        "recall": 0.6749597762730998,
-        "f1-score": 0.6931267103488503,
-        "support": 263.0
+        "precision": 0.7443624021850775,
+        "recall": 0.7175451729412402,
+        "f1-score": 0.7278597617331096,
+        "support": 342.0
       },
       "weighted avg": {
-        "precision": 0.7214457699580296,
-        "recall": 0.6768060836501901,
-        "f1-score": 0.6873612898933946,
-        "support": 263.0
+        "precision": 0.7244521767324383,
+        "recall": 0.7076023391812866,
+        "f1-score": 0.7125178596378294,
+        "support": 342.0
       }
     },
     "confusion_matrix": [
       [
-        22,
-        2,
-        0,
-        0,
-        0,
+        27,
+        1,
+        4,
         0,
         0,
         2,
+        1,
+        3,
+        1,
         2,
+        0,
+        0
+      ],
+      [
+        2,
+        18,
+        3,
+        0,
+        0,
+        0,
+        1,
+        0,
+        4,
+        1,
+        0,
+        0
+      ],
+      [
+        8,
+        0,
+        16,
+        1,
+        1,
+        1,
+        3,
+        3,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        4,
+        1,
+        2,
+        18,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        1,
+        21,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        2,
+        0,
+        0,
+        20,
+        0,
+        1,
+        0,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        1,
+        0,
+        0,
+        24,
+        0,
+        1,
         0,
         0,
         1
       ],
       [
-        4,
-        14,
-        1,
-        1,
-        0,
-        0,
-        1,
-        0,
-        3,
-        0,
-        0,
-        0
-      ],
-      [
-        7,
-        0,
-        11,
-        1,
-        0,
-        1,
-        1,
-        0,
-        2,
-        0,
-        0,
-        0
-      ],
-      [
         6,
         0,
-        0,
-        15,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      [
-        1,
-        0,
-        0,
-        1,
-        15,
-        0,
         1,
         0,
         1,
         1,
         0,
-        0
-      ],
-      [
-        4,
-        0,
-        0,
-        0,
-        0,
-        15,
-        0,
-        1,
-        1,
-        0,
-        0,
-        0
-      ],
-      [
-        2,
-        0,
-        2,
-        0,
-        1,
-        1,
-        16,
-        0,
-        2,
-        0,
-        0,
-        0
-      ],
-      [
-        2,
-        0,
-        1,
-        0,
-        1,
-        0,
-        0,
-        19,
+        26,
         1,
         0,
         0,
@@ -374,64 +374,64 @@
         0,
         0,
         0,
-        11,
-        1,
+        15,
+        0,
         1,
         0
       ],
       [
-        0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        0,
-        0,
-        1,
-        16,
-        0,
-        0
-      ],
-      [
-        2,
         3,
-        1,
+        0,
+        2,
         0,
         0,
         0,
         0,
-        1,
         0,
         0,
-        10,
-        1
+        20,
+        0,
+        0
       ],
       [
-        1,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
         2,
-        14
+        2,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        16,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        21
       ]
     ],
-    "rule_misses": 188,
-    "rule_miss_accuracy": 0.776595744680851,
-    "accepted": 72,
-    "accepted_correct": 70,
-    "review": 116
+    "rule_misses": 267,
+    "rule_miss_accuracy": 0.7715355805243446,
+    "accepted": 109,
+    "accepted_correct": 107,
+    "review": 158
   },
   "words_only": {
-    "rows": 263,
-    "accuracy": 0.623574144486692,
-    "macro_f1": 0.666416310019597,
+    "rows": 342,
+    "accuracy": 0.6608187134502924,
+    "macro_f1": 0.7039059263440538,
     "shared_names_per_split": [
       0,
       0,
@@ -441,11 +441,11 @@
     ]
   },
   "random_rows": {
-    "rows": 706,
-    "accuracy": 0.9773371104815864,
-    "macro_f1": 0.8733143547135797,
+    "rows": 722,
+    "accuracy": 0.96398891966759,
+    "macro_f1": 0.8380002864645214,
     "shared_names_per_split": [
-      37
+      33
     ]
   }
 }

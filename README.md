@@ -86,14 +86,14 @@ No hosted database credentials are used by these steps.
 
 | Classifier evaluation | Test predictions | Accuracy | Macro F1 |
 |---|---:|---:|---:|
-| Word and character features, grouped by merchant | 263 | 67.68% | 0.693 |
-| Words only, same groups | 263 | 62.36% | 0.666 |
-| Repeated rows, random split with 37 shared names | 706 | 97.73% | 0.873 |
+| Word and character features, grouped by merchant | 342 | 70.76% | 0.728 |
+| Words only, same groups | 342 | 66.08% | 0.704 |
+| Repeated rows, random split with 33 shared names | 722 | 96.40% | 0.838 |
 
 Five folds give each synthetic or curated merchant one held-out prediction.
-For the 188 names without rule matches, the model suggested 72 categories at
-the 0.70 threshold. Of these, 70 were correct and 116 additional names went
-to manual review. These figures exclude Gemini and personal history. Real
+For the 267 names without rule matches, the model suggested 109 categories at
+the 0.70 threshold. Of these, 107 were correct and 158 additional names went
+to manual review. These figures exclude browser rules, Gemini and personal history. Real
 statement accuracy, API savings and RAG performance remain unmeasured.
 
 ## Data entry

@@ -35,7 +35,7 @@ def test_evaluation_accounting():
     report = json.loads(REPORT.read_text())
     scores = report["grouped"]
     assert scores["shared_names_per_split"] == [0] * 5
-    assert sum(map(sum, scores["confusion_matrix"])) == scores["rows"] == 263
+    assert sum(map(sum, scores["confusion_matrix"])) == scores["rows"] == 342
     assert scores["accepted"] + scores["review"] == scores["rule_misses"]
     assert report["random_rows"]["shared_names_per_split"][0] > 0
 
