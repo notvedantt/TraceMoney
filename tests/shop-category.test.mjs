@@ -17,7 +17,7 @@ test('merchant cues are bounded and uncertain names, credits and conflicting sig
   for (const [merchant,category] of [['Soni Kirana','Groceries'],['Ram General Stores','Shopping'],
       ['Corner Garments','Shopping'],['Central Canteen','Food & Dining'],['Nagar Chemist','Health']]) {
     assert.equal(localDecision(merchant,'debit','').category,category)
-    assert.equal(localDecision(merchant,'credit','coffee').category,null)
+    assert.equal(localDecision(merchant,'credit','coffee'),null)
   }
   assert.equal(localDecision('Person','credit','','Transfers').source,'history')
   assert.equal(localDecision('Shopesh','debit','Milkshake'),null)
@@ -33,4 +33,19 @@ test('extracts optional notes separately from merchant names and excludes paymen
   for (const note of ['Payment','Paid via UPI','9876543210','user@example','https:site']) {
     assert.equal(read(note).paymentNote,undefined)
   }
+})
+
+test('incoming payments need explicit evidence and conflicting notes require review', () => {
+  const incoming = note => localDecision('Bakery', 'credit', note)
+  assert.equal(incoming('July allowance').category,'Income / Allowance')
+  assert.equal(incoming('Wallet cash back').category,'Rewards')
+  assert.equal(incoming('order refunded').category,'Refunds')
+  assert.equal(incoming('self transfer').category,'Transfers')
+  assert.equal(incoming('refund and rewards').source,'review')
+  assert.equal(incoming('not salary').source,'review')
+  assert.equal(incoming('UPI'),null)
+  assert.equal(localDecision('Bank Interest','credit','').category,'Income / Allowance')
+  assert.equal(localDecision('Broker','debit','Monthly mutual fund SIP').category,'Investments')
+  assert.equal(localDecision('Cafe Reversal','debit','').source,'review')
+  assert.equal(localDecision('Cafe','debit','Refund for coffee').source,'review')
 })

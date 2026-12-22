@@ -11,7 +11,8 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null)
   const description = typeof body?.merchant === 'string' ? body.merchant.trim() : ''
   if (!description || description.length > 160) return new Response(null, { status: 400 })
-  const allow = body.allowGemini === true
+  if (body.type !== 'credit' && body.type !== 'debit') return new Response(null, { status: 400 })
+  const allow = body.type === 'debit' && body.allowGemini === true
   const port = process.env.ML_SERVICE_PORT || '8010'
   if (!/^\d{1,5}$/.test(port)) return new Response(null, { status: 503 })
   try {
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
       redirect: 'error',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        description, allow_gemini: allow,
+        description, direction: body.type, allow_gemini: allow,
         scope: allow ? createHash('sha256').update(user.id).digest('hex') : undefined
       }),
       cache: 'no-store',

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import { changeTransaction } from '@/app/actions/transactions'
-import { localDecision, explanation } from '@/lib/shop-category'
+import { localDecision, explanation, unavailableCategory } from '@/lib/shop-category'
 import { indiaDate, previousCategory, type Transaction } from '@/lib/ledger'
 
 type Option = { id: number; name: string }
@@ -46,15 +46,16 @@ export default function TransactionEditor({ ledger, row, categories, sources, cl
     const prior = previousCategory(ledger, merchant, type, row?.id)
     const decision = localDecision(merchant, type, note, categories.find(c => c.id === prior)?.name)
     if (decision) {
-      setHint(explanation[decision.source])
-      setChoice(categories.find(c => c.name === decision.category) ?? null)
+      const match = categories.find(c => c.name === decision.category)
+      setHint(decision.category && !match ? unavailableCategory : explanation[decision.source])
+      setChoice(match ?? null)
       return
     }
     setChecking(true)
     try {
       const response = await fetch('/api/categorise', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ merchant, allowGemini })
+        body: JSON.stringify({ merchant, type, allowGemini })
       })
       if (!response.ok) throw new Error()
       const result = await response.json()
@@ -67,7 +68,7 @@ export default function TransactionEditor({ ledger, row, categories, sources, cl
           : result.source === 'gemini' ? 'Gemini suggestion' : 'Merchant rule'
         setHint(source + '.' + signal)
       } else {
-        setHint('No reliable suggestion. Choose a category manually.' + signal)
+        setHint(result.category ? unavailableCategory : 'No reliable suggestion. Choose a category manually.' + signal)
       }
     } catch {
       setHint('Suggestions unavailable. You can still choose a category and save.')

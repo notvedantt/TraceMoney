@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Draft } from '@/lib/imports'
 import type { History } from '@/lib/import-history'
 import { counts, checkedEntry, matchKey } from '@/lib/import-batch'
-import { localDecision, explanation } from '@/lib/shop-category'
+import { localDecision, explanation, unavailableCategory } from '@/lib/shop-category'
 import { previousCategory } from '@/lib/ledger'
 import { money } from '@/lib/money'
 import { saveImport } from '@/app/actions/import'
@@ -94,19 +94,20 @@ export default function Review({ rows, history, lastFour, categories, sources, o
         change(index, {hint:explanation[decision.source]})
         return
       }
-      let match = categories.find(c => c.name === decision?.category)
+      let label = decision?.category
       if (!decision) {
         const response = await fetch('/api/categorise', {
           method:'POST', headers:{ 'Content-Type':'application/json' },
-          body:JSON.stringify({ merchant:row.merchant, allowGemini:false })
+          body:JSON.stringify({ merchant:row.merchant, type:row.type, allowGemini:false })
         })
         if (!response.ok) throw new Error()
         const prediction = await response.json()
-        match = categories.find(c => c.name === prediction.category)
+        label = prediction.category
       }
+      const match = categories.find(c => c.name === label)
       if (match) change(index, { category:String(match.id), suggested:true,
         hint:decision ? explanation[decision.source] : 'Local suggestion' })
-      else change(index, {hint:'No confident match. Choose manually.'})
+      else change(index, {hint:label ? unavailableCategory : 'No confident match. Choose manually.'})
     } catch {
       change(index,{hint:'Suggestions unavailable. Choose manually.'})
     } finally {

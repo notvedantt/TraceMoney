@@ -26,7 +26,8 @@ createServer(async (req, res) => {
   if (req.headers.authorization !== 'Bearer ' + token) return send({}, 401)
   if (pathname === '/auth/v1/user') return send(user)
   if (pathname === '/auth/v1/logout') return send(null, 204)
-  if (pathname === '/rest/v1/categories') return send([category, {id: 6, name: 'Health'}, {id: 3, name: 'Shopping'}, {id: 8, name: 'Groceries'}])
+  if (pathname === '/rest/v1/categories') return send([category, {id: 6, name: 'Health'}, {id: 3, name: 'Shopping'}, {id: 8, name: 'Groceries'},
+    {id: 13, name: 'Income / Allowance'}, {id: 14, name: 'Rewards'}, {id: 15, name: 'Refunds'}, {id: 16, name: 'Investments'}])
   if (pathname === '/rest/v1/profiles') return send([{ full_name: 'Demo User' }])
   const owner = 'eq.' + user.id
   if (req.method !== 'POST' && searchParams.get('user_id') !== owner) return send({}, 403)
