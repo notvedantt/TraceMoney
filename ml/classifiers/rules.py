@@ -1,4 +1,5 @@
 """Exact matches after normalization. Short substrings can match unrelated brands."""
+from ml.datasets.data import LABELS
 from ml.preprocessing.merchant import Descriptor
 
 BRANDS = {
@@ -24,3 +25,14 @@ RULES = {name: label for label, names in BRANDS.items() for name in names.split(
 
 def lookup(desc: Descriptor):
     return "Income / Allowance" if desc.salary else RULES.get(desc.merchant)
+
+
+CREDIT_ONLY = {"Income / Allowance", "Rewards", "Refunds"}
+
+
+def allowed_labels(direction):
+    if direction == "credit":
+        return [label for label in LABELS if label in CREDIT_ONLY or label == "Transfers"]
+    if direction == "debit":
+        return [label for label in LABELS if label not in CREDIT_ONLY]
+    return LABELS
