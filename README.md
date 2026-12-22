@@ -7,7 +7,7 @@
 
 TraceMoney is a personal finance tracker for Indian spending and income.
 The dashboard, transactions, budgets and analytics use Supabase. Ask
-currently shows an example interface. Local category suggestions are available. Imports are planned.
+currently shows an example interface. Local category suggestions and reviewed SMS and CSV imports are available.
 
 </div>
 
@@ -99,8 +99,18 @@ statement accuracy, API savings and RAG performance remain unmeasured.
 ## Data entry
 
 Manual transactions, category corrections, recurring flags and filtered CSV
-exports are available. SMS ingestion, bank statement import and automatic
-bank connections are outside the current release.
+exports are available. Open **Import** to paste one completed INR payment alert
+or preview a UTF-8, comma-separated statement (up to 2 MB and 500 rows).
+Download the sample CSV on that page to check the layout. Use day-first or
+ISO dates, a merchant or description, and either debit and credit columns
+or an amount and a type. Only these transaction fields are extracted.
+
+Review all rows before saving. The browser parses the input locally. Optional
+suggestions use merchant names with the local classifier or previous choices.
+The import flow never requests Gemini. A match on date, direction, amount and
+merchant starts unchecked. Confirm genuine repeats yourself. Two independent
+imports submitted simultaneously can still overlap. Test with redacted
+samples first. Bank formats vary and automated checks use synthetic examples.
 
 ## Planned Ask TraceMoney evaluation
 
@@ -117,7 +127,7 @@ Report correctness, prompt tokens, calls, latency and cache hits separately.
 - [x] Dashboard page — live data
 - [x] Transactions page — live data
 - [x] Local ML categorisation and optional Gemini fallback
-- [ ] Import page (manual + SMS + CSV)
+- [x] Import page (manual + SMS + CSV)
 - [ ] Ask TraceMoney — Gemini RAG
 - [x] Analytics page — live data
 - [x] Budgets page — CRUD

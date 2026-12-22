@@ -1,0 +1,189 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import type { Draft } from '@/lib/imports'
+import type { History } from '@/lib/import-history'
+import { counts, checkedEntry, matchKey } from '@/lib/import-batch'
+import { previousCategory } from '@/lib/ledger'
+import { money } from '@/lib/money'
+import { saveImport } from '@/app/actions/import'
+
+type Option = { id: number; name: string }
+export type Options = {
+  owner: string
+  categories: Option[]
+  sources: (Option & { last_four: string | null })[]
+  history: History[]
+}
+type Item = Draft & { id: string; category: string; suggested: boolean; include?: boolean; hint: string }
+const field = 'mt-1 block p-2.5 w-full rounded-lg font-normal bg-white border border-slate-300 text-navy focus:ring-2 focus:ring-brand'
+const pageSize = 10
+
+export default function Review({ rows, history, lastFour, categories, sources, owner, cancel, finish }:
+  Options & { rows: Draft[]; lastFour: string; cancel: () => void; finish: (n: number) => void }) {
+  const router = useRouter()
+  const [source,setSource] = useState(() => {
+    const matches = sources.filter(s => lastFour && s.last_four === lastFour)
+    return matches.length === 1 ? String(matches[0].id) : ''
+  })
+  const [items,setItems] = useState<Item[]>(() => rows.map(row => ({
+    ...row, id:crypto.randomUUID(), category:'', suggested:false, hint:''
+  })))
+  const [page,setPage] = useState(0)
+  const [busy,setBusy] = useState(false)
+  const [error,setError] = useState('')
+  const known = useMemo(() => counts(history), [history])
+  const seen = new Set<string>()
+  const reviewed = items.map((row, index) => {
+    const key = matchKey(row)
+    const existing = known.get(key) ?? 0
+    const valid = Boolean(checkedEntry({ ...row, source }))
+    const duplicate = valid && (existing > 0 || seen.has(key))
+    const selected = row.include ?? !duplicate
+    if (valid) seen.add(key)
+    return { row, index, existing, valid, duplicate, selected }
+  })
+  const selected = reviewed.filter(r => r.selected)
+  const issues = selected.filter(r => !r.valid)
+  const duplicates = reviewed.filter(r => r.duplicate).length
+  const total = (type:string) => money(selected.reduce((sum,{row,valid}) =>
+    valid && row.type === type ? sum + Math.round(Number(row.amount)*100) : sum, 0))
+  const start = page * pageSize
+
+  function change(index:number, patch:Partial<Item>) {
+    setError('')
+    setItems(old => old.map((item,i) => {
+      if (i !== index) return item
+      const include = item.include === false ? false : undefined
+      if ('merchant' in patch || 'type' in patch) {
+        return { ...item, ...patch, category:item.suggested ? '' : item.category, suggested:false, hint:'', include }
+      }
+      return { ...item, ...patch, include:'date' in patch || 'amount' in patch ? include
+        : 'include' in patch ? patch.include : item.include }
+    }))
+  }
+
+  async function suggest(row:Item,index:number) {
+    setBusy(true)
+    try {
+      const prior = previousCategory(history, row.merchant, row.type)
+      let match = categories.find(c => c.id === prior)
+      if (!match) {
+        const response = await fetch('/api/categorise', {
+          method:'POST', headers:{ 'Content-Type':'application/json' },
+          body:JSON.stringify({ merchant:row.merchant, allowGemini:false })
+        })
+        if (!response.ok) throw new Error()
+        const prediction = await response.json()
+        match = categories.find(c => c.name === prediction.category)
+      }
+      if (match) change(index, { category:String(match.id), suggested:true,
+        hint:prior ? 'From previous entries' : 'Local suggestion' })
+      else change(index, {hint:'No confident match. Choose manually.'})
+    } catch {
+      change(index,{hint:'Suggestions unavailable. Choose manually.'})
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function save() {
+    if (busy || !selected.length || issues.length) return
+    setBusy(true)
+    setError('')
+    try {
+      const message = await saveImport(owner,selected.map(({ row,existing }) => ({
+        id:row.id, merchant:row.merchant, amount:row.amount, date:row.date, type:row.type,
+        category:row.category, suggested:row.suggested, source, existing
+      })))
+      if (message) setError(message)
+      else {
+        finish(selected.length)
+        router.refresh()
+      }
+    } catch {
+      setError('Connection interrupted. Check Transactions before retrying.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <fieldset disabled={busy} className="min-w-0 text-navy space-y-5 max-w-5xl mx-auto text-sm">
+    <div className="flex flex-wrap justify-between items-center gap-3">
+      <h1 className="text-2xl font-bold">Review transactions</h1>
+      <button className="font-semibold text-brand" onClick={cancel}>Discard preview</button>
+    </div>
+    <p>Check dates, amounts and merchant names. Remove private identifiers. Category suggestions use your history or the local model.</p>
+    <div className="flex flex-wrap items-center gap-x-8 gap-y-4 bg-white p-5 border border-cream-border rounded-2xl">
+      <div>Selected<strong className="block text-lg">{selected.length} of {rows.length}</strong></div>
+      <div>Expenses<strong className="block text-lg">{total('debit')}</strong></div>
+      <div>Income<strong className="block text-lg text-emerald-700">{total('credit')}</strong></div>
+      <label className="min-w-0 grow font-medium">Payment source for all rows {lastFour && '(••' + lastFour + ')'}
+        <select className={field} value={source} onChange={e => setSource(e.target.value)}>
+          <option value="">Unspecified</option>
+          {sources.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select>
+      </label>
+    </div>
+    {duplicates > 0 && <p className="rounded-xl bg-amber-100 text-amber-950 p-3">
+      Possible duplicates ({duplicates}) start unchecked. Select a match only if it is a separate payment.
+    </p>}
+    {reviewed.slice(start,start+pageSize).map(({row,index,selected,duplicate,valid,existing}) =>
+      <div key={row.id} className="bg-white rounded-xl shadow-sm border border-cream-border p-4 space-y-3">
+        <div className="flex gap-3 flex-wrap items-center font-semibold">
+          <label className="inline-flex gap-2 items-center">
+            <input type="checkbox" className="w-4 h-4 accent-brand" checked={selected}
+              onChange={e => change(index,{include:e.target.checked})} /> Include row {index+1}
+          </label>
+          {duplicate && <span className="text-amber-800">{existing ? 'Matches ledger' : 'Repeated in this file'}</span>}
+          {!valid && <span className="text-red-700">Check missing or invalid fields</span>}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-3 text-slate-600 font-medium">
+          <label className="min-w-0 sm:col-span-2">Merchant or payer
+            <input className={field} maxLength={160} value={row.merchant} placeholder="Name required"
+              onChange={e => change(index,{merchant:e.target.value})} />
+          </label>
+          <label className="min-w-0">Date
+            <input className={field + ' min-w-0'} type="date" value={row.date}
+              onChange={e => change(index,{date:e.target.value})} />
+          </label>
+          <label className="min-w-0">Amount (₹)
+            <input className={field} inputMode="decimal" value={row.amount} placeholder="0.00"
+              onChange={e => change(index,{amount:e.target.value})} />
+          </label>
+          <label className="min-w-0">Type
+            <select className={field} value={row.type} onChange={e => change(index,{type:e.target.value as Draft['type']})}>
+              <option value="">Choose</option><option value="debit">Expense</option><option value="credit">Income</option>
+            </select>
+          </label>
+          <label className="min-w-0">Category
+            <select className={field} value={row.category} onChange={e => change(index,{category:e.target.value,suggested:false,hint:''})}>
+              <option value="">Uncategorized</option>
+              {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="flex gap-3 flex-wrap items-center">
+          <button className="font-semibold text-brand disabled:opacity-50" disabled={!row.merchant.trim() || !row.type}
+            onClick={() => suggest(row,index)}>Suggest category</button>
+          <span role="status">{row.hint}</span>
+        </div>
+      </div>)}
+    {rows.length > pageSize && <div className="flex flex-wrap justify-center gap-3 items-center">
+      <button aria-label="Previous rows" disabled={!page} className="p-2 disabled:opacity-40" onClick={() => setPage(page-1)}><ChevronLeft/></button>
+      {start+1}–{Math.min(start+pageSize,rows.length)} of {rows.length}
+      <button aria-label="Next rows" disabled={start+pageSize >= rows.length} className="p-2 disabled:opacity-40" onClick={() => setPage(page+1)}><ChevronRight/></button>
+    </div>}
+    {error && <p role="alert" className="text-red-700">{error}</p>}
+    <div className="flex flex-wrap items-center justify-end gap-4">
+      {issues.length > 0 && <button onClick={() => setPage(Math.floor(issues[0].index/pageSize))}
+        className="text-red-700 underline">Fix or uncheck row {issues[0].index+1}</button>}
+      <button onClick={save} disabled={!selected.length || !!issues.length || busy}
+        className="rounded-xl px-5 py-3 font-semibold bg-brand disabled:opacity-50 text-white">
+        Import {selected.length} {selected.length === 1 ? 'transaction' : 'transactions'}
+      </button>
+    </div>
+  </fieldset>
+}

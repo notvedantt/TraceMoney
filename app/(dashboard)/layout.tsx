@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useRef, useEffect, useState } from 'react'
 import {
-  IndianRupee, Plus, LayoutDashboard, ReceiptText, BarChart2, Wallet,
+  IndianRupee, Plus, LayoutDashboard, ReceiptText, FileInput, BarChart2, Wallet,
   MessageCircle, User, LogOut, Menu, X
 } from 'lucide-react'
 import { signout } from '@/app/login/actions'
@@ -12,6 +12,7 @@ import { signout } from '@/app/login/actions'
 const links = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/transactions', label: 'Transactions', icon: ReceiptText },
+  { href: '/import', label: 'Import', icon: FileInput },
   { href: '/analytics', label: 'Analytics', icon: BarChart2 },
   { href: '/budgets', label: 'Budgets', icon: Wallet },
   { href: '/ask', label: 'Ask TraceMoney', icon: MessageCircle },

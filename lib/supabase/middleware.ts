@@ -34,6 +34,7 @@ export async function updateSession(request: NextRequest) {
 
   const isProtectedRoute = request.nextUrl.pathname.startsWith('/dashboard') || 
                            request.nextUrl.pathname.startsWith('/transactions') ||
+                           request.nextUrl.pathname.startsWith('/import') ||
                            request.nextUrl.pathname.startsWith('/analytics') ||
                            request.nextUrl.pathname.startsWith('/budgets') ||
                            request.nextUrl.pathname.startsWith('/ask') ||
