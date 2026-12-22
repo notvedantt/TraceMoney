@@ -7,7 +7,7 @@
 
 TraceMoney is a personal finance tracker for Indian spending and income.
 The dashboard, transactions, budgets and analytics use Supabase. Ask
-currently shows an example interface. Local category suggestions and reviewed SMS and CSV imports are available.
+currently shows an example interface. Local and Gemini-assisted suggestions work in manual entry and reviewed SMS and CSV imports.
 
 </div>
 
@@ -70,19 +70,35 @@ Python service on a public interface. Training regenerates the ignored
    a category never retrains the global model.
 4. Try **Zyqx** for manual review. Manual entry still works if Python is offline.
 
-### Optional Gemini fallback
+### Gemini-assisted categorisation
 
-The default local flow requires no provider key. To test a fallback, configure
-`GEMINI_API_KEY` in the **Python process environment** through a secret manager,
-restricted to `generativelanguage.googleapis.com`. Never publish it in a
-`NEXT_PUBLIC_` variable, commit it or paste it into chat. Run
-`ml/.venv/bin/python -m ml.api.models` to check the available generation models,
-select a supported text Flash model from [AI Studio](https://aistudio.google.com/),
-and set `GEMINI_MODEL` to its exact ID without `models/`. Restart Uvicorn.
-The manual expense editor can send a short eligible name to Google only when
-local inference abstains and the user explicitly requests it. Costs and data processing terms depend
-on the provider account. Keep the fallback disabled for sensitive inputs.
-Automated tests simulate Gemini responses. See [section 8 of the study guide](docs/phase-3-study.md#8-verify-the-live-gemini-fallback) for the live check and model setup.
+Set `GEMINI_API_KEY` in the **Python process environment** through a secret
+manager and restart Uvicorn. Restrict the key to
+`generativelanguage.googleapis.com`. Never expose it in a `NEXT_PUBLIC_`
+variable or commit it. The default model is `gemini-3.1-flash-lite`. To change
+it, run `ml/.venv/bin/python -m ml.api.models` and set `GEMINI_MODEL` to a
+supported text Flash ID. The service checks the model before generating.
+
+1. Review the names and remove sensitive data. Enable **Use Gemini when unsure**
+   for this entry, SMS or CSV preview. The option resets after closing it.
+2. Click **Suggest category** or suggest categories for a page of up to ten
+   selected, valid rows with blank categories. The browser checks notes,
+   history and merchant rules first. After local classification, only eligible
+   uncertain names go to Gemini. Conflicting clues require manual review.
+3. Inspect the source and category before saving. To try a synthetic example,
+   enter **Blue Orchid Trattoria** as an expense. Results may vary.
+
+Google receives the normalized name and payment direction. Names can identify
+people. Keep assistance off for private inputs. The request excludes separate
+note, date, amount, user ID and statement fields. Costs and processing terms
+depend on the provider account. Credit and debit responses use separate
+category lists. A bounded in-memory cache separates users, models and payment
+directions. Uvicorn logs prompt token counts when reported by Google.
+
+**Stop suggestions** prevents subsequent requests in the batch. A request
+already sent to Google may complete. On quota or provider failures, remaining
+rows use local checks. Unknown answers stay open for review. The test suite
+simulates Gemini and requires no provider key.
 
 ### Reproduce the evaluation
 
@@ -126,8 +142,7 @@ at a mixed store. The browser checks the note, prior manual choices and shop
 name before requesting an ML suggestion. Imported payment notes stay in the
 preview. Manual transaction notes are saved as usual. The local model limits
 credit suggestions to income, rewards, refunds and transfers. For example, a
-restaurant credit alone is insufficient evidence for Food & Dining. The import
-flow never requests Gemini. A match on date, direction, amount and
+restaurant credit alone is insufficient evidence for Food & Dining. A match on date, direction, amount and
 merchant starts unchecked. Within one statement, distinct transaction times
 distinguish repeated payments. Confirm genuine repeats yourself. Two independent
 imports submitted simultaneously can still overlap. Test with redacted
@@ -147,7 +162,7 @@ Report correctness, prompt tokens, calls, latency and cache hits separately.
 - [x] Next.js scaffold + auth
 - [x] Dashboard page — live data
 - [x] Transactions page — live data
-- [x] Local ML categorisation and optional Gemini fallback
+- [x] Local ML and Gemini-assisted categorisation
 - [x] Import page (manual + SMS + CSV)
 - [ ] Ask TraceMoney — Gemini RAG
 - [x] Analytics page — live data
