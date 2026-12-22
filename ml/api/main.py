@@ -10,6 +10,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ml.classifiers import gemini
 from ml.classifiers.model import ARTIFACT, predict
+from ml.classifiers.rules import allowed_labels
 from ml.datasets.data import LABELS
 from ml.preprocessing.merchant import parse
 
@@ -48,28 +49,23 @@ def health():
     return {"status": "ready", "categories": len(app.state.model.classes_)}
 
 
-CREDIT_ONLY = {"Income / Allowance", "Rewards", "Refunds"}
-
-
-def compatible(category, direction):
-    if direction == "credit":
-        return category in CREDIT_ONLY or category == "Transfers"
-    return direction is None or category not in CREDIT_ONLY
-
-
 @app.post("/predict")
 def classify(body: Request, response: Response):
     response.headers["Cache-Control"] = "no-store"
     result = predict(app.state.model, body.description)
-    if result["category"] and not compatible(result["category"], body.direction):
+    if result["category"] and result["category"] not in allowed_labels(body.direction):
         result.update(category=None, source="review", confidence=None, salary=False)
-        return {**result, "gemini_available": False}
-    can_send = (body.direction != "credit" and result["source"] == "review"
-                and gemini.configured() and gemini.eligible(body.description))
-    if can_send and body.allow_gemini:
+        return {**result, "gemini_available": False, "gemini_status": "conflict"}
+    name = parse(body.description).merchant
+    eligible = (result["source"] == "review" and body.direction is not None
+                and gemini.eligible(body.description) and gemini.eligible(name))
+    status = "local" if result["category"] else "ineligible"
+    if eligible and body.allow_gemini:
         if not body.scope:
             raise HTTPException(422, "Missing cache scope")
-        label = gemini.fallback(parse(body.description).merchant, body.scope)
-        if label and compatible(label, body.direction):
+        label, status = gemini.fallback(name, body.scope, body.direction)
+        if label:
             result.update(category=label, source="gemini", confidence=None)
-    return {**result, "gemini_available": can_send and not body.allow_gemini}
+    elif eligible:
+        status = "available" if gemini.configured() else "unconfigured"
+    return {**result, "gemini_available": status == "available", "gemini_status": status}

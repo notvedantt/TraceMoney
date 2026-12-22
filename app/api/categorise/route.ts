@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   const description = typeof body?.merchant === 'string' ? body.merchant.trim() : ''
   if (!description || description.length > 160) return new Response(null, { status: 400 })
   if (body.type !== 'credit' && body.type !== 'debit') return new Response(null, { status: 400 })
-  const allow = body.type === 'debit' && body.allowGemini === true
+  const allow = body.allowGemini === true
   const port = process.env.ML_SERVICE_PORT || '8010'
   if (!/^\d{1,5}$/.test(port)) return new Response(null, { status: 503 })
   try {
@@ -31,7 +31,8 @@ export async function POST(request: Request) {
     const result = await response.json()
     return Response.json({
       category: result.category, source: result.source, confidence: result.confidence,
-      recurring: result.recurring, salary: result.salary, geminiAvailable: result.gemini_available
+      recurring: result.recurring, salary: result.salary, geminiAvailable: result.gemini_available,
+      geminiStatus: result.gemini_status
     }, { headers: { 'Cache-Control': 'no-store' } })
   } catch {
     return new Response(null, { status: 503 })
