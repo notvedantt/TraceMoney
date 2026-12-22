@@ -16,9 +16,9 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: python + ' -m uvicorn ml.api.main:app --host 127.0.0.1 --port 8011 --no-access-log',
+      command: python + ' -m uvicorn ml.tests.assisted_app:app --host 127.0.0.1 --port 8011 --no-access-log',
       url: 'http://127.0.0.1:8011/health',
-      env: { GEMINI_API_KEY: '', GEMINI_MODEL: '' }
+      env: { GEMINI_API_KEY: 'fixture-only', GEMINI_MODEL: 'gemini-test-flash' }
     },
     { command: 'node tests/e2e/supabase.mjs', port: 4067 },
     {

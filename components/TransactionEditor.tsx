@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import { changeTransaction } from '@/app/actions/transactions'
-import { localDecision, explanation, unavailableCategory } from '@/lib/shop-category'
+import { suggestCategory } from '@/lib/categorise'
+import GeminiAssist from '@/components/GeminiAssist'
 import { indiaDate, previousCategory, type Transaction } from '@/lib/ledger'
 
 type Option = { id: number; name: string }
@@ -26,13 +27,12 @@ export default function TransactionEditor({ ledger, row, categories, sources, cl
   const [automatic, setAutomatic] = useState(row?.ai_categorised ?? false)
   const [checking, setChecking] = useState(false)
   const [hint, setHint] = useState('')
-  const [external, setExternal] = useState(false)
+  const [assist, setAssist] = useState(false)
   const [choice, setChoice] = useState<Option | null>(null)
 
   function clearSuggestion() {
     setChoice(null)
     setHint('')
-    setExternal(false)
   }
 
   function changeInput() {
@@ -41,37 +41,14 @@ export default function TransactionEditor({ ledger, row, categories, sources, cl
     setAutomatic(false)
   }
 
-  async function suggest(allowGemini = false) {
+  async function suggest() {
     clearSuggestion()
-    const prior = previousCategory(ledger, merchant, type, row?.id)
-    const decision = localDecision(merchant, type, note, categories.find(c => c.id === prior)?.name)
-    if (decision) {
-      const match = categories.find(c => c.name === decision.category)
-      setHint(decision.category && !match ? unavailableCategory : explanation[decision.source])
-      setChoice(match ?? null)
-      return
-    }
     setChecking(true)
     try {
-      const response = await fetch('/api/categorise', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ merchant, type, allowGemini })
-      })
-      if (!response.ok) throw new Error()
-      const result = await response.json()
-      const match = categories.find(c => c.name === result.category)
-      const signal = result.recurring ? ' Possible recurring payment.' : result.salary ? ' Possible salary payment.' : ''
-      setExternal(result.geminiAvailable === true)
-      if (match) {
-        setChoice(match)
-        const source = result.source === 'model' ? 'Model score ' + result.confidence.toFixed(2)
-          : result.source === 'gemini' ? 'Gemini suggestion' : 'Merchant rule'
-        setHint(source + '.' + signal)
-      } else {
-        setHint(result.category ? unavailableCategory : 'No reliable suggestion. Choose a category manually.' + signal)
-      }
-    } catch {
-      setHint('Suggestions unavailable. You can still choose a category and save.')
+      const prior = previousCategory(ledger, merchant, type, row?.id)
+      const result = await suggestCategory(merchant, type, note, prior, categories, assist)
+      setChoice(result.choice ?? null)
+      setHint(result.hint)
     } finally {
       setChecking(false)
     }
@@ -137,15 +114,13 @@ export default function TransactionEditor({ ledger, row, categories, sources, cl
           </label>
           <input type="hidden" name="suggested" value={automatic ? 'yes' : 'no'} />
           <div className="rounded-xl bg-brand-light p-3 space-y-2">
+            <GeminiAssist enabled={assist} onChange={enabled => { setAssist(enabled); clearSuggestion() }} />
             <button type="button" className="text-brand disabled:opacity-50" disabled={!merchant.trim()}
               onClick={() => suggest()}>{checking ? 'Checking…' : 'Suggest category'}</button>
             <p role="status" className="font-normal empty:hidden">{hint}</p>
             {choice && <button type="button" className="rounded-lg bg-brand text-white px-3 py-2"
               onClick={() => { setCategory(String(choice.id)); setAutomatic(true); clearSuggestion() }}>
               Use {choice.name}
-            </button>}
-            {external && <button type="button" className="text-brand" onClick={() => suggest(true)}>
-              Send merchant name to Gemini for a suggestion
             </button>}
           </div>
           <label className="block">Source

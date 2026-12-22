@@ -1,12 +1,13 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Draft } from '@/lib/imports'
 import type { History } from '@/lib/import-history'
 import { counts, checkedEntry, matchKey } from '@/lib/import-batch'
-import { localDecision, explanation, unavailableCategory } from '@/lib/shop-category'
+import { suggestCategory } from '@/lib/categorise'
+import GeminiAssist from '@/components/GeminiAssist'
 import { previousCategory } from '@/lib/ledger'
 import { money } from '@/lib/money'
 import { saveImport } from '@/app/actions/import'
@@ -35,6 +36,10 @@ export default function Review({ rows, history, lastFour, categories, sources, o
   const [page,setPage] = useState(0)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
+  const [assist,setAssist] = useState(false)
+  const [progress,setProgress] = useState('')
+  const request = useRef<AbortController | null>(null)
+  useEffect(() => () => request.current?.abort(), [])
   const known = useMemo(() => counts(history), [history])
   const seen = new Set<string>()
   const reviewed = items.map((row, index) => {
@@ -56,6 +61,8 @@ export default function Review({ rows, history, lastFour, categories, sources, o
     row.type === type && /^\d{1,10}(\.\d{1,2})?$/.test(row.amount)
       ? sum + Math.round(Number(row.amount)*100) : sum, 0))
   const start = page * pageSize
+  const visible = reviewed.slice(start,start+pageSize)
+  const pending = visible.filter(r => r.selected && r.valid && !r.row.category)
 
   function jumpTo(index:number) {
     setPage(Math.floor(index/pageSize))
@@ -85,32 +92,27 @@ export default function Review({ rows, history, lastFour, categories, sources, o
     }))
   }
 
-  async function suggest(row:Item,index:number) {
+  async function suggest(targets: {row:Item; index:number}[]) {
+    if (busy || !targets.length) return
+    const controller = new AbortController()
+    request.current = controller
+    let useGemini = assist
     setBusy(true)
     try {
-      const prior = previousCategory(history, row.merchant, row.type)
-      const decision = localDecision(row.merchant, row.type, row.paymentNote ?? '', categories.find(c => c.id === prior)?.name)
-      if (decision && !decision.category) {
-        change(index, {hint:explanation[decision.source]})
-        return
+      for (const [position, {row,index}] of targets.entries()) {
+        setProgress('Checking ' + (position+1) + ' of ' + targets.length)
+        const prior = previousCategory(history, row.merchant, row.type)
+        const result = await suggestCategory(row.merchant, row.type, row.paymentNote ?? '',
+          prior, categories, useGemini, controller.signal)
+        if (controller.signal.aborted) break
+        if (result.pauseGemini) useGemini = false
+        const hint = assist && !useGemini && !result.pauseGemini && !result.choice
+          ? 'Gemini paused for this batch. Choose manually.' : result.hint
+        change(index, result.choice ? {category:String(result.choice.id), suggested:true, hint} : {hint})
       }
-      let label = decision?.category
-      if (!decision) {
-        const response = await fetch('/api/categorise', {
-          method:'POST', headers:{ 'Content-Type':'application/json' },
-          body:JSON.stringify({ merchant:row.merchant, type:row.type, allowGemini:false })
-        })
-        if (!response.ok) throw new Error()
-        const prediction = await response.json()
-        label = prediction.category
-      }
-      const match = categories.find(c => c.name === label)
-      if (match) change(index, { category:String(match.id), suggested:true,
-        hint:decision ? explanation[decision.source] : 'Local suggestion' })
-      else change(index, {hint:label ? unavailableCategory : 'No confident match. Choose manually.'})
-    } catch {
-      change(index,{hint:'Suggestions unavailable. Choose manually.'})
     } finally {
+      request.current = null
+      setProgress('')
       setBusy(false)
     }
   }
@@ -137,11 +139,15 @@ export default function Review({ rows, history, lastFour, categories, sources, o
   }
 
   return <fieldset disabled={busy} className="min-w-0 text-navy space-y-5 max-w-5xl mx-auto text-sm">
+    {progress && <legend className="sticky top-2 z-10 rounded-lg bg-navy p-3 text-white">
+      <span role="status">{progress}</span>
+      <button type="button" className="ml-4 underline" onClick={() => request.current?.abort()}>Stop suggestions</button>
+    </legend>}
     <div className="flex flex-wrap justify-between items-center gap-3">
       <h1 className="text-2xl font-bold">Review transactions</h1>
       <button className="font-semibold text-brand" onClick={cancel}>Discard preview</button>
     </div>
-    <p>Check dates, amounts and merchant names. Remove private identifiers. Category suggestions use your history or the local model.</p>
+    <p>Check dates, amounts and merchant names. Remove private identifiers. Review suggestions before importing.</p>
     <div className="flex flex-wrap items-center gap-x-8 gap-y-4 bg-white p-5 border border-cream-border rounded-2xl">
       <div>Selected<strong className="block text-lg">{selected.length} of {rows.length}</strong></div>
       <div>Expenses<strong className="block text-lg">{total('debit')}</strong></div>
@@ -167,7 +173,14 @@ export default function Review({ rows, history, lastFour, categories, sources, o
     {duplicates > 0 && <p className="rounded-xl bg-amber-100 text-amber-950 p-3">
       Possible duplicates ({duplicates}) start unchecked. Select a match only if it is a separate payment.
     </p>}
-    {reviewed.slice(start,start+pageSize).map(({row,index,selected,duplicate,valid,existing}) =>
+    <div className="bg-brand-light rounded-xl p-4 space-y-3">
+      <GeminiAssist enabled={assist} onChange={setAssist} preview />
+      {rows.length > 1 && <button type="button" className="font-semibold text-brand disabled:opacity-50"
+        disabled={!pending.length} onClick={() => suggest(pending)}>
+        Suggest for uncategorized rows on this page ({pending.length})
+      </button>}
+    </div>
+    {visible.map(({row,index,selected,duplicate,valid,existing}) =>
       <div id={'row-' + index} key={row.id} className="bg-white rounded-xl shadow-sm border border-cream-border p-4 space-y-3">
         <div className="flex gap-3 flex-wrap items-center font-semibold">
           <label className="inline-flex gap-2 items-center">
@@ -210,8 +223,8 @@ export default function Review({ rows, history, lastFour, categories, sources, o
             onChange={e => change(index,{paymentNote:e.target.value})}/>
         </label>}
         <div className="flex gap-3 flex-wrap items-center">
-          <button className="font-semibold text-brand disabled:opacity-50" disabled={!row.merchant.trim() || !row.type}
-            onClick={() => suggest(row,index)}>Suggest category</button>
+          <button className="font-semibold text-brand disabled:opacity-50" disabled={!selected || !row.merchant.trim() || !row.type}
+            onClick={() => suggest([{row,index}])}>Suggest category</button>
           <span role="status">{row.hint}</span>
         </div>
       </div>)}
