@@ -50,7 +50,11 @@ insert into public.categories (name, icon, color) values
   ('Travel',            '✈️', '#534AB7'),
   ('Education',         '📚', '#0F6E56'),
   ('Transfers',         '💸', '#5F5E5A'),
-  ('Others',            '📦', '#B4B2A9');
+  ('Others',            '📦', '#B4B2A9'),
+  ('Income / Allowance','💰', '#15803D'),
+  ('Rewards',           '🎁', '#A16207'),
+  ('Refunds',           '↩️', '#0369A1'),
+  ('Investments',       '📈', '#6D28D9');
 
 
 -- ── 3. PAYMENT SOURCES ───────────────────────────────────────

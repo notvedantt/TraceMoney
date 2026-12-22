@@ -1,0 +1,58 @@
+{
+  "categorization-engine": {
+    "url": "https://github.com/RheagalFire/categorization_engine_bank_txn/blob/5a700660e59c4d933efd849ff6af5b2dabb5a366/data/synthetic_txn_data.csv",
+    "license": "MIT",
+    "notice": "licenses/categorization-engine.txt",
+    "source_sha256": "15de9c033b73623786aa2b53552f662003a89211255f810c44e169d8f87e3293",
+    "mapped_rows": 1000
+  },
+  "finance-agent": {
+    "url": "https://github.com/Skywalker-666/finance-agent/blob/517c164f83c7788fda62f26dfd7f71e8f4fc8ad9/backend/app/data/training.csv",
+    "license": "MIT",
+    "notice": "licenses/finance-agent.txt",
+    "source_sha256": "001c66c3257de2b60c0c14e3ad559a306693c591125c85ddcd8f36631de894df",
+    "mapped_rows": 2853
+  },
+  "finsight": {
+    "url": "https://github.com/tanya296/Finsight/blob/aa18e16d6d503077a9e235c86ba03dbe36eb7998/data/train.csv",
+    "license": "MIT",
+    "notice": "licenses/finsight.txt",
+    "source_sha256": "cb0d55bd5c0ad4ff0cbe2a23a46dcbf6a5155c877a0fee9cda3d67653d809f6e",
+    "mapped_rows": 1999
+  },
+  "leakwatch": {
+    "url": "https://github.com/Anirrudh-Girish/leakwatch/blob/65abaf6edef7d8bc69370b41af55512b12a73dcb/training/data/synthetic_transactions.csv",
+    "license": "MIT",
+    "notice": "licenses/leakwatch.txt",
+    "source_sha256": "64c8b0e94962d89b6ce2b8dac5225c7a117ba46db02d343215aa3b550f8a2daf",
+    "mapped_rows": 21092
+  },
+  "spendsense-in": {
+    "url": "https://github.com/jainharshh9/spendsenseAI/blob/b6f5ab6d43587eee9341c40bcd308ae631d99d5f/data/raw/raw_transaction_data.csv",
+    "license": "MIT",
+    "notice": "licenses/spendsense-in.txt",
+    "source_sha256": "b5145ece0485c86dd48a697441c1a9f2660aa332fb8f0ed1c05f5e78410b0479",
+    "mapped_rows": 34
+  },
+  "transaction-ai": {
+    "url": "https://github.com/Rahul1269227/transaction-ai/blob/6955fa2a2d3eac570edf9d621ead964d2975ba3e/data/train.jsonl",
+    "license": "MIT",
+    "notice": "licenses/transaction-ai.txt",
+    "source_sha256": "28b75b3ef5af4d618c7d3c014242bef76ff21856d168057e8f7ccb643569bd10",
+    "mapped_rows": 15767
+  },
+  "txn-categoriser": {
+    "url": "https://github.com/VardaanAggarwal/txn-categoriser/blob/3a01c5b589fc6059c5e6ab910df0750a22b46814/data/transactions.csv",
+    "license": "MIT",
+    "notice": "licenses/txn-categoriser.txt",
+    "source_sha256": "63158abe7ee60257f178094d44c0a2e3075d7812c29cc4f3fca3b2a970f5a417",
+    "mapped_rows": 1040
+  },
+  "upi-analytics": {
+    "url": "https://github.com/shubh-1103/upi-fintech-analysis/blob/62873bfcd6d708df77a2b8e5c6f37f6e2a062188/upi-fintech-analysis/data/upi_transactions.csv",
+    "license": "MIT",
+    "notice": "licenses/upi-analytics.txt",
+    "source_sha256": "1f8ab74e1c65ef3fa2e635c702f76c948de255793dac3afdf9a9e2945e9ff025",
+    "mapped_rows": 22
+  }
+}

@@ -25,7 +25,7 @@ async def client(monkeypatch):
 
 
 async def test_local(client):
-    assert (await client.get("/health")).json() == {"status": "ready", "categories": 12}
+    assert (await client.get("/health")).json() == {"status": "ready", "categories": 16}
     for name, source in [("UPI/SWIGGY*388389", "rule"), ("Ganesh Pharmacy", "model"), ("Zyqx", "review")]:
         response = await client.post("/predict", json={"description": name})
         assert response.json()["source"] == source

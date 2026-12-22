@@ -7,7 +7,11 @@ from ml.preprocessing.merchant import parse
 
 def test_fixture_audit():
     names, audit = load()
-    assert len(names) == 342
+    assert len(names) >= 10000
+    public = audit["india/descriptions.json"]
+    assert public["rows"] == sum(public[k] for k in ("added","conflicts","too_short","duplicates"))
+    assert names["salary"] == "Income / Allowance"
+    assert all(parse(x).features == x for x in names)
     assert audit["mock_data.sql"]["rows"] == 341
     assert audit["db/demo.sql"]["merchants"] == 16
     assert audit["db/demo.sql"]["rows"] == 2968
