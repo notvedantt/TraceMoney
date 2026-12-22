@@ -2,6 +2,8 @@
   "name": "tracemoney",
   "version": "0.1.0",
   "private": true,
+  "author": "Vedant Kalas (https://github.com/notvedantt)",
+  "license": "UNLICENSED",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

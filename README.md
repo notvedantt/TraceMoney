@@ -128,10 +128,13 @@ Report correctness, prompt tokens, calls, latency and cache hits separately.
 
 ---
 
-## 👤 Author
+## Author and ownership
 
-**Ved** — Data Science & ML, Final Year  
+Created by [Vedant Kalas](https://github.com/notvedantt) · Data Science & ML
 
+Copyright © 2026 Vedant Kalas. **All rights reserved.** See the
+[usage and permissions notice](LICENSE) before reusing TraceMoney.
+Third-party materials retain their own licenses.
 
 ---
 
