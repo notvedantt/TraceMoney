@@ -1,6 +1,6 @@
 import Papa from 'papaparse'
 
-export const maxRows = 500
+import { maxRows } from './import-batch.ts'
 export const maxBytes = 2 * 1024 * 1024
 export type Draft = {
   date: string

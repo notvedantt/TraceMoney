@@ -67,6 +67,12 @@ test('fresh schema, annual ledger and user isolation', async t => {
     values ('${owner}',1,'debit',current_date)`), /row-level security/)
   await assert.rejects(db.exec(`insert into transactions(user_id,amount,type,date,payment_source_id)
     values ('${other}',1,'debit',current_date,1)`), /foreign key/)
+  await t.test('one invalid source rolls back the complete multi-row import', async () => {
+    await assert.rejects(db.exec(`insert into transactions(user_id,amount,type,date,payment_source_id)
+      values ('${other}', 20.50, 'debit', current_date, null),
+             ('${other}', 10, 'credit', current_date, 1)`), /foreign key/)
+    assert.deepEqual(await rows('select * from transactions'), [])
+  })
   await db.exec(`insert into transactions(user_id,amount,type,date)
     values ('${other}',100,'debit',current_date)`)
   assert.deepEqual(await rows('select amount::int from transactions'), [{amount:100}])

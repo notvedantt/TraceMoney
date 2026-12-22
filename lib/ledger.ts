@@ -51,12 +51,12 @@ export function exportRows(rows: Transaction[]) {
 
 // The ledger is already user-scoped. Only reuse a consistent manual choice.
 // Conflicting examples (e.g. a multipurpose store) fall back to the classifier.
-export function previousCategory(rows: Transaction[], merchant: string, type: string, exclude?: string) {
+export function previousCategory(rows: (Pick<Transaction, 'type' | 'merchant' | 'category_id' | 'ai_categorised'> & { id?: string })[], merchant: string, type: string, exclude?: string) {
   const key = merchant.trim().toLowerCase()
   if (!key) return null
   const choices = new Set<number>()
   for (const row of rows) {
-    if (row.id !== exclude && row.type === type && row.ai_categorised === false &&
+    if ((!exclude || row.id !== exclude) && row.type === type && row.ai_categorised === false &&
         row.category_id && row.merchant?.trim().toLowerCase() === key) {
       choices.add(row.category_id)
     }
