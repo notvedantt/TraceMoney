@@ -80,3 +80,23 @@ test('annual Kotak preview separates times, warns about value dates and skips in
   await page.getByRole('button',{name:'Import 799 transactions'}).click()
   await expect(page.getByText('Imported 799 transactions.',{exact:false})).toBeVisible()
 })
+
+test('local notes disambiguate a mixed shop without sending the note or saving it', async ({page}) => {
+  const calls:string[] = []
+  page.on('request',request => {
+    if (request.method()==='POST') calls.push(request.url()+' '+(request.postData() || ''))
+  })
+  await page.getByRole('button',{name:'CSV',exact:true}).click()
+  await page.getByLabel('Choose CSV').setInputFiles({name:'note.csv',mimeType:'text/csv',
+    buffer:Buffer.from('Date,Merchant,Type,Amount,Note\n03/01/25,Central General Store,DR,80,private milk')})
+  await page.getByText('Suggest category').click()
+  const select = page.getByRole('combobox',{name:'Category',exact:true})
+  await expect(select).toHaveValue('8')
+  await page.getByLabel(/Payment note/).fill('private shirts')
+  await expect(select).toHaveValue('')
+  await page.getByText('Suggest category').click()
+  await expect(select).toHaveValue('3')
+  await page.getByRole('button',{name:'Import 1 transaction'}).click()
+  await expect(page.getByText('Imported 1 transaction.',{exact:false})).toBeVisible()
+  expect(calls.join('')).not.toMatch(/private milk|private shirts|api\/categorise/)
+})

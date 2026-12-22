@@ -109,7 +109,11 @@ bank value dates. Changing a date clears its original time.
 
 Review all rows before saving. The browser parses the input locally. Optional
 suggestions use merchant names with the local classifier or previous choices.
-The import flow never requests Gemini. A match on date, direction, amount and
+For expenses, a clear payment note can distinguish groceries from shopping
+at a mixed store. The browser checks the note, prior manual choices and shop
+name before requesting an ML suggestion. Imported payment notes stay in the
+preview. Manual transaction notes are saved as usual. Incoming payments with
+no consistent personal category require review. The import flow never requests Gemini. A match on date, direction, amount and
 merchant starts unchecked. Within one statement, distinct transaction times
 distinguish repeated payments. Confirm genuine repeats yourself. Two independent
 imports submitted simultaneously can still overlap. Test with redacted

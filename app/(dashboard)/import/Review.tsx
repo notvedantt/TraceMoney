@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Draft } from '@/lib/imports'
 import type { History } from '@/lib/import-history'
 import { counts, checkedEntry, matchKey } from '@/lib/import-batch'
+import { localDecision, explanation } from '@/lib/shop-category'
 import { previousCategory } from '@/lib/ledger'
 import { money } from '@/lib/money'
 import { saveImport } from '@/app/actions/import'
@@ -76,7 +77,7 @@ export default function Review({ rows, history, lastFour, categories, sources, o
     setItems(old => old.map((item,i) => {
       if (i !== index) return item
       const include = item.include === false ? false : undefined
-      if ('merchant' in patch || 'type' in patch) {
+      if ('merchant' in patch || 'type' in patch || 'paymentNote' in patch) {
         return { ...item, ...patch, category:item.suggested ? '' : item.category, suggested:false, hint:'', include }
       }
       return { ...item, ...patch, include:'date' in patch || 'amount' in patch ? include
@@ -88,8 +89,13 @@ export default function Review({ rows, history, lastFour, categories, sources, o
     setBusy(true)
     try {
       const prior = previousCategory(history, row.merchant, row.type)
-      let match = categories.find(c => c.id === prior)
-      if (!match) {
+      const decision = localDecision(row.merchant, row.type, row.paymentNote ?? '', categories.find(c => c.id === prior)?.name)
+      if (decision && !decision.category) {
+        change(index, {hint:explanation[decision.source]})
+        return
+      }
+      let match = categories.find(c => c.name === decision?.category)
+      if (!decision) {
         const response = await fetch('/api/categorise', {
           method:'POST', headers:{ 'Content-Type':'application/json' },
           body:JSON.stringify({ merchant:row.merchant, allowGemini:false })
@@ -99,7 +105,7 @@ export default function Review({ rows, history, lastFour, categories, sources, o
         match = categories.find(c => c.name === prediction.category)
       }
       if (match) change(index, { category:String(match.id), suggested:true,
-        hint:prior ? 'From previous entries' : 'Local suggestion' })
+        hint:decision ? explanation[decision.source] : 'Local suggestion' })
       else change(index, {hint:'No confident match. Choose manually.'})
     } catch {
       change(index,{hint:'Suggestions unavailable. Choose manually.'})
@@ -197,6 +203,11 @@ export default function Review({ rows, history, lastFour, categories, sources, o
             </select>
           </label>
         </div>
+        {row.paymentNote !== undefined && <label className="block text-slate-600">
+          Payment note · used here only
+          <input className={field} maxLength={120} value={row.paymentNote}
+            onChange={e => change(index,{paymentNote:e.target.value})}/>
+        </label>}
         <div className="flex gap-3 flex-wrap items-center">
           <button className="font-semibold text-brand disabled:opacity-50" disabled={!row.merchant.trim() || !row.type}
             onClick={() => suggest(row,index)}>Suggest category</button>

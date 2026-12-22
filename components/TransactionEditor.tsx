@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import { changeTransaction } from '@/app/actions/transactions'
+import { localDecision, explanation } from '@/lib/shop-category'
 import { indiaDate, previousCategory, type Transaction } from '@/lib/ledger'
 
 type Option = { id: number; name: string }
@@ -19,6 +20,7 @@ export default function TransactionEditor({ ledger, row, categories, sources, cl
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [merchant, setMerchant] = useState(row?.merchant ?? '')
+  const [note, setNote] = useState(row?.note ?? '')
   const [type, setType] = useState(row?.type ?? 'debit')
   const [category, setCategory] = useState(String(row?.category_id ?? ''))
   const [automatic, setAutomatic] = useState(row?.ai_categorised ?? false)
@@ -42,10 +44,10 @@ export default function TransactionEditor({ ledger, row, categories, sources, cl
   async function suggest(allowGemini = false) {
     clearSuggestion()
     const prior = previousCategory(ledger, merchant, type, row?.id)
-    const known = categories.find(c => c.id === prior)
-    if (known) {
-      setHint('Based on your previous entries')
-      setChoice(known)
+    const decision = localDecision(merchant, type, note, categories.find(c => c.id === prior)?.name)
+    if (decision) {
+      setHint(explanation[decision.source])
+      setChoice(categories.find(c => c.name === decision.category) ?? null)
       return
     }
     setChecking(true)
@@ -153,7 +155,7 @@ export default function TransactionEditor({ ledger, row, categories, sources, cl
           </label>
           <label className="block"><input name="recurring" type="checkbox" defaultChecked={row?.is_recurring} /> Recurring payment</label>
           <label className="block">Notes
-            <textarea className={field} name="note" maxLength={1000} defaultValue={row?.note ?? ''} />
+            <textarea className={field} name="note" maxLength={1000} value={note} onChange={e => { changeInput(); setNote(e.target.value) }} />
           </label>
           {row?.raw_description && <p className="break-words text-gray-500">Original description · {row.raw_description}</p>}
           {error && <p role="alert" className="text-red-700">{error}</p>}
