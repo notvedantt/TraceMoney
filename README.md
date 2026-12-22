@@ -100,15 +100,18 @@ statement accuracy, API savings and RAG performance remain unmeasured.
 
 Manual transactions, category corrections, recurring flags and filtered CSV
 exports are available. Open **Import** to paste one completed INR payment alert
-or preview a UTF-8, comma-separated statement (up to 2 MB and 500 rows).
+or preview a UTF-8, comma-separated statement (up to 2 MB and 1,000 rows).
 Download the sample CSV on that page to check the layout. Use day-first or
 ISO dates, a merchant or description, and either debit and credit columns
-or an amount and a type. Only these transaction fields are extracted.
+or an amount and a type. Kotak statements with separate amount and balance
+directions use the transaction timestamp in IST. The preview flags differing
+bank value dates. Changing a date clears its original time.
 
 Review all rows before saving. The browser parses the input locally. Optional
 suggestions use merchant names with the local classifier or previous choices.
 The import flow never requests Gemini. A match on date, direction, amount and
-merchant starts unchecked. Confirm genuine repeats yourself. Two independent
+merchant starts unchecked. Within one statement, distinct transaction times
+distinguish repeated payments. Confirm genuine repeats yourself. Two independent
 imports submitted simultaneously can still overlap. Test with redacted
 samples first. Bank formats vary and automated checks use synthetic examples.
 

@@ -41,7 +41,7 @@ createServer(async (req, res) => {
     const rows = transactions.filter(row => searchParams.getAll('date').every(value =>
       value.startsWith('gte.') ? row.date >= value.slice(4) : row.date <= value.slice(4)))
     if (searchParams.has('id')) return send(rows[0] ?? {})
-    return send(rows)
+    return send(rows.slice(Number(searchParams.get('offset')) || 0, (Number(searchParams.get('offset')) || 0) + (Number(searchParams.get('limit')) || rows.length)))
   }
   if (req.method !== 'POST' && searchParams.get('id') !== 'eq.' + id) return send({}, 404)
   if (req.method === 'DELETE') transactions = []

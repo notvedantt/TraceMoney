@@ -40,17 +40,36 @@ export default function Review({ rows, history, lastFour, categories, sources, o
     const key = matchKey(row)
     const existing = known.get(key) ?? 0
     const valid = Boolean(checkedEntry({ ...row, source }))
-    const duplicate = valid && (existing > 0 || seen.has(key))
+    // A second visit on the same day is distinct when the bank supplies different times.
+    const fileKey = JSON.stringify([key, row.time])
+    const duplicate = valid && (existing > 0 || seen.has(fileKey))
     const selected = row.include ?? !duplicate
-    if (valid) seen.add(key)
+    if (valid) seen.add(fileKey)
     return { row, index, existing, valid, duplicate, selected }
   })
   const selected = reviewed.filter(r => r.selected)
   const issues = selected.filter(r => !r.valid)
   const duplicates = reviewed.filter(r => r.duplicate).length
-  const total = (type:string) => money(selected.reduce((sum,{row,valid}) =>
-    valid && row.type === type ? sum + Math.round(Number(row.amount)*100) : sum, 0))
+  const differences = reviewed.filter(({row}) => row.valueDate && row.date !== row.valueDate)
+  const total = (type:string) => money(selected.reduce((sum,{row}) =>
+    row.type === type && /^\d{1,10}(\.\d{1,2})?$/.test(row.amount)
+      ? sum + Math.round(Number(row.amount)*100) : sum, 0))
   const start = page * pageSize
+
+  function jumpTo(index:number) {
+    setPage(Math.floor(index/pageSize))
+    requestAnimationFrame(() => {
+      const card = document.getElementById('row-' + index)
+      card?.scrollIntoView({ block:'center' })
+      card?.querySelector('input')?.focus({ preventScroll:true })
+    })
+  }
+
+  function skipIncomplete() {
+    const skip = new Set(issues.map(item => item.index))
+    setItems(old => old.map((item,i) => skip.has(i) ? { ...item, include:false } : item))
+    setError('')
+  }
 
   function change(index:number, patch:Partial<Item>) {
     setError('')
@@ -96,7 +115,7 @@ export default function Review({ rows, history, lastFour, categories, sources, o
     try {
       const message = await saveImport(owner,selected.map(({ row,existing }) => ({
         id:row.id, merchant:row.merchant, amount:row.amount, date:row.date, type:row.type,
-        category:row.category, suggested:row.suggested, source, existing
+        time:row.time, category:row.category, suggested:row.suggested, source, existing
       })))
       if (message) setError(message)
       else {
@@ -127,16 +146,29 @@ export default function Review({ rows, history, lastFour, categories, sources, o
         </select>
       </label>
     </div>
+    {differences.length > 0 && <p className="rounded-xl bg-blue-50 text-navy p-3">
+      {differences.length} {differences.length === 1 ? 'row has' : 'rows have'} a different bank value date. The ledger uses the transaction date.{' '}
+      <button className="font-semibold text-brand" onClick={() => jumpTo(differences.find(r => r.index >= start+pageSize)?.index ?? differences[0].index)}>
+        Show a difference
+      </button>
+    </p>}
+    {issues.length > 0 && rows.length > 1 && <div className="rounded-xl bg-amber-50 p-4 flex flex-wrap gap-3 items-center">
+      <span>{issues.length} incomplete. Private identifiers may leave a name blank.</span>
+      <button className="font-semibold text-brand" onClick={() => jumpTo(issues[0].index)}>Review first incomplete row</button>
+      <button className="font-semibold text-brand" onClick={skipIncomplete}>Uncheck incomplete rows</button>
+    </div>}
     {duplicates > 0 && <p className="rounded-xl bg-amber-100 text-amber-950 p-3">
       Possible duplicates ({duplicates}) start unchecked. Select a match only if it is a separate payment.
     </p>}
     {reviewed.slice(start,start+pageSize).map(({row,index,selected,duplicate,valid,existing}) =>
-      <div key={row.id} className="bg-white rounded-xl shadow-sm border border-cream-border p-4 space-y-3">
+      <div id={'row-' + index} key={row.id} className="bg-white rounded-xl shadow-sm border border-cream-border p-4 space-y-3">
         <div className="flex gap-3 flex-wrap items-center font-semibold">
           <label className="inline-flex gap-2 items-center">
             <input type="checkbox" className="w-4 h-4 accent-brand" checked={selected}
               onChange={e => change(index,{include:e.target.checked})} /> Include row {index+1}
           </label>
+          {row.time && <span className="font-normal text-slate-600">{row.time} IST</span>}
+          {row.valueDate && row.valueDate !== row.date && <span className="font-normal text-slate-600">Bank value date {row.valueDate}</span>}
           {duplicate && <span className="text-amber-800">{existing ? 'Matches ledger' : 'Repeated in this file'}</span>}
           {!valid && <span className="text-red-700">Check missing or invalid fields</span>}
         </div>
@@ -147,7 +179,7 @@ export default function Review({ rows, history, lastFour, categories, sources, o
           </label>
           <label className="min-w-0">Date
             <input className={field + ' min-w-0'} type="date" value={row.date}
-              onChange={e => change(index,{date:e.target.value})} />
+              onChange={e => change(index,{date:e.target.value, time:undefined})} />
           </label>
           <label className="min-w-0">Amount (₹)
             <input className={field} inputMode="decimal" value={row.amount} placeholder="0.00"
@@ -178,7 +210,7 @@ export default function Review({ rows, history, lastFour, categories, sources, o
     </div>}
     {error && <p role="alert" className="text-red-700">{error}</p>}
     <div className="flex flex-wrap items-center justify-end gap-4">
-      {issues.length > 0 && <button onClick={() => setPage(Math.floor(issues[0].index/pageSize))}
+      {issues.length > 0 && <button onClick={() => jumpTo(issues[0].index)}
         className="text-red-700 underline">Fix or uncheck row {issues[0].index+1}</button>}
       <button onClick={save} disabled={!selected.length || !!issues.length || busy}
         className="rounded-xl px-5 py-3 font-semibold bg-brand disabled:opacity-50 text-white">

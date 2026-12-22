@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, CheckCircle2, Download, FileSpreadsheet, LockKeyhole, MessageSquareText, PenLine, UploadCloud } from 'lucide-react'
+import { maxRows } from '@/lib/import-batch'
 import { parseAlert, parseStatement, maxBytes, type Draft } from '@/lib/imports'
 import Review, { type Options } from './Review'
 
@@ -76,7 +77,7 @@ export default function ImportPanel(options: Options) {
           className="flex flex-col cursor-pointer items-center text-center border-2 border-dashed border-blue-200 rounded-xl bg-blue-50/50 p-6 gap-3 focus-within:ring-2 focus-within:ring-brand hover:border-brand">
           <UploadCloud className="text-brand" size={32} />
           <span className="font-medium">{reading ? 'Reading…' : 'Drop your statement here'}</span>
-          <span className="text-sm text-slate-600">UTF-8 CSV · Up to 2 MB and 500 rows</span>
+          <span className="text-sm text-slate-600">UTF-8 CSV · Up to 2 MB and {maxRows.toLocaleString('en-IN')} rows</span>
           <span className="bg-brand text-white px-5 py-2 rounded-xl font-semibold">Choose CSV</span>
           <input type="file" className="sr-only" aria-label="Choose CSV" accept=".csv,text/csv" disabled={reading}
             onChange={event => { void readFile(event.target.files?.[0]); event.target.value = '' }} />

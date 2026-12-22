@@ -59,3 +59,24 @@ test('CSV import skips repeats, accepts corrections and flags existing ledger ma
   await page.getByRole('link',{name:'Manual entry'}).click()
   await expect(page.getByRole('dialog')).toBeVisible()
 })
+
+test('annual Kotak preview separates times, warns about value dates and skips incomplete names', async ({page}) => {
+  const header = 'Sl. No.,Transaction Date,Value Date,Description,Chq /Ref No.,Amount,Dr / Cr,Balance,Dr / Cr'
+  const rows = Array.from({length:800}, (_,i) => {
+    const time = new Date(i*1000).toISOString().slice(11,19)
+    const shop = i === 501 ? '1112223333@demo' : 'Example Café'
+    return [i+1,'01-01-2025 '+time,i ? '01-01-2025' : '31-12-2024','UPI/'+shop+'/123456789012/Test','',10,'DR',10000-i*10,'CR'].join(',')
+  })
+  const csv = [header,...rows,'Closing Balance,,,,,,,,'].join('\n')
+  await page.getByRole('button',{name:'CSV',exact:true}).click()
+  await page.getByLabel('Choose CSV').setInputFiles({name:'annual.csv',mimeType:'text/csv',buffer:Buffer.from(csv)})
+  await expect(page.getByText('Bank value date 2024-12-31')).toBeVisible()
+  await expect(page.getByText('00:00:01 IST')).toBeVisible()
+  await expect(page.getByText('800 of 800')).toBeVisible()
+  await page.getByText('Review first incomplete row').click()
+  await expect(page.getByLabel('Include row 502')).toBeVisible()
+  await page.getByText('Uncheck incomplete rows').click()
+  await expect(page.getByLabel('Include row 502')).not.toBeChecked()
+  await page.getByRole('button',{name:'Import 799 transactions'}).click()
+  await expect(page.getByText('Imported 799 transactions.',{exact:false})).toBeVisible()
+})
