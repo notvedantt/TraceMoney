@@ -1,11 +1,12 @@
 import { parseEntry } from './ledger.ts'
 
-export const maxRows = 500
+export const maxRows = 1000
 export type Identity = { merchant: string | null; type: string; date: string; amount: number | string }
 export type Selection = {
   id: string
   merchant: string
   date: string
+  time?: string
   amount: string
   type: string
   category: string
@@ -48,8 +49,11 @@ export function prepareBatch(input: unknown, userId: string, known: Map<string, 
     const entry = checkedEntry(row)
     if (!entry || typeof row.suggested !== 'boolean') return null
     if (row.existing !== (known.get(matchKey(entry)) ?? 0)) return 'changed'
+    if (row.time !== undefined && (typeof row.time !== 'string' ||
+        !/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(row.time))) return null
+    const transaction_at = row.time ? entry.date + 'T' + row.time + '+05:30' : null
     ids.add(row.id)
-    batch.push({ ...entry, id: row.id, user_id: userId, ai_categorised: Boolean(entry.category_id && row.suggested) })
+    batch.push({ ...entry, transaction_at, id: row.id, user_id: userId, ai_categorised: Boolean(entry.category_id && row.suggested) })
   }
   return batch
 }

@@ -4,6 +4,8 @@ import { maxRows } from './import-batch.ts'
 export const maxBytes = 2 * 1024 * 1024
 export type Draft = {
   date: string
+  time?: string
+  valueDate?: string
   merchant: string
   type: 'debit' | 'credit' | ''
   amount: string
@@ -75,6 +77,49 @@ function direction(value: string): Draft['type'] {
   return ''
 }
 
+// Kotak has two Dr / Cr columns. The first describes the amount, the second
+// describes the running balance. Only disambiguate a recognized layout.
+function kotakLayout(headers: string[]) {
+  return headers.join(',') === 'slno,transactiondate,valuedate,description,chqrefno,amount,drcr,balance,drcr'
+}
+
+function kotakMerchant(description: string) {
+  // Do not turn a payment handle, reference, card or phone into a merchant name.
+  const parts = description.split('/')
+  let name = description
+  if (/^(?:rev-)?upi\w*$/i.test(parts[0]) && parts.length >= 3) {
+    name = parts[1]
+  } else if (/^[a-z]+:imps\/\d+\//i.test(description)) {
+    name = parts[2]
+  } else if (/^[a-z]*imps[a-z]*\d{10,}/i.test(description)) {
+    name = parts[0].replace(/^[a-z]*imps[a-z]*\d{10,}/i, '')
+  } else if (/^mb:/i.test(description)) {
+    name = parts[0].slice(3)
+  } else if (/^nach-/i.test(description)) {
+    name = description.split('-').slice(3, -1).join(' ')
+  } else if (/^int\.pd:/i.test(description)) {
+    return 'Bank interest'
+  } else if (/^neft\s/i.test(description)) {
+    name = description.split(/\s+/).slice(2, -1).join(' ')
+  }
+  if (/@|\d{4}|[/:_]|^[^a-z]*$/i.test(name)) return ''
+  return cleanMerchant(name)
+}
+
+function kotakRow(cells: string[]): Draft {
+  const [, stamp, value, narration, , amount, side] = cells
+  const [day, clock, ...rest] = stamp.split(/\s+/)
+  const time = clock?.padStart(8, '0')
+  const valid = !rest.length && (!clock || /^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(time))
+  const date = valid ? dateOf(day) : ''
+  const valueDate = dateOf(value)
+  return {
+    date, merchant: kotakMerchant(narration), amount: amountOf(amount), type: direction(side),
+    ...(time && date ? { time } : {}),
+    ...(valueDate && valueDate !== date ? { valueDate } : {})
+  }
+}
+
 export function parseStatement(text: string): Draft[] {
   if (text.length > maxBytes || /[\u0000\ufffd]/.test(text)) throw new Error('Use a UTF-8 CSV file up to 2 MB.')
   const result = Papa.parse<string[]>(text, { delimiter: ',', skipEmptyLines: 'greedy' })
@@ -88,6 +133,7 @@ export function parseStatement(text: string): Draft[] {
     return s.toLowerCase().replace(/\((?:inr|rs\.?|₹)\)/g,'').replace(/[^a-z]/g,'')
   }
   const headers = result.data[headerIndex].map(normalize)
+  const kotak = kotakLayout(headers)
   function column(field: keyof typeof aliases) {
     const name = aliases[field].find(label => headers.includes(label))
     if (!name) return -1
@@ -96,14 +142,25 @@ export function parseStatement(text: string): Draft[] {
   }
   const date = column('date'), merchant = column('merchant')
   const debit = column('debit'), credit = column('credit')
-  const amount = column('amount'), type = column('type')
+  const amount = column('amount'), type = kotak ? 6 : column('type')
   const split = debit >= 0 && credit >= 0
   if (!split && (amount < 0 || type < 0)) throw new Error('Include Debit and Credit columns or Amount and Type.')
   const rows = result.data.slice(headerIndex + 1)
-  if (!rows.length || rows.length > maxRows) throw new Error('Choose a statement with 1–500 transactions.')
+  if (kotak) {
+    const footer = rows.findIndex(row => /^closing balance\b/i.test(row[0].trim()) &&
+      row.slice(1).every(cell => !cell.trim()))
+    if (footer >= 0) {
+      if (rows.slice(footer + 1).some(row => row.slice(1).some(cell => cell.trim()))) {
+        throw new Error('Unexpected data after the closing balance. Upload one statement at a time.')
+      }
+      rows.length = footer
+    }
+  }
+  if (!rows.length || rows.length > maxRows) throw new Error(`Choose a statement with 1–${maxRows} transactions.`)
   return rows.map((fields, index) => {
     if (fields.length !== headers.length) throw new Error('Column count mismatch in record ' + (index + 1) + '. Check commas and footers.')
     const cells = fields.map(s => s.trim())
+    if (kotak) return kotakRow(cells)
     const base = { date: dateOf(cells[date]), merchant: cleanMerchant(cells[merchant]) }
     if (!split) return { ...base, type: direction(cells[type]), amount: amountOf(cells[amount]) }
     const empty = (s: string) => /^(?:-|0+(?:\.0{1,2})?)?$/.test(s)

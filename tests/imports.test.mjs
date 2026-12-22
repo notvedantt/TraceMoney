@@ -46,5 +46,29 @@ test('accepts explicit direction and flags invalid amounts, dates or conflicting
 test('rejects missing headers, broken records, invalid encoding and oversized batches', () => {
   const header = 'Date,Merchant,Type,Amount\n'
   for (const csv of ['','Date,Merchant,Amount\n1,2,3',header,header+'1,a,b',header+'1,"open,dr,12',
-    header+'1,\0,b,1',header+'1,a,b,1\n'.repeat(501)]) assert.throws(() => parseStatement(csv))
+    header+'1,\0,b,1',header+'1,a,b,1\n'.repeat(1001)]) assert.throws(() => parseStatement(csv))
+})
+
+const kotak = [
+  'Account statement,,,,,,,,',
+  'Sl. No.,Transaction Date,Value Date,Description,Chq /Ref No.,Amount,Dr / Cr,Balance,Dr / Cr',
+  '1,31-12-2024 8:09:00,31-12-2024,UPI/Test Café/900000000000/Payment,TEST-1,"1,250.50",DR,"2,000.00",CR',
+  '2,01-01-2025 00:02:01,31-12-2024,UPI/1234567890@demo/900000000001/Payment,TEST-2,50,CR,25,DR',
+  'Closing Balance as on 31/12/2024,,,,,,,,',
+  'Terms and conditions,,,,,,,,'
+]
+
+test('Kotak uses the direction after Amount and preserves the actual timestamp and differing value date', () => {
+  assert.deepEqual(parseStatement(kotak.join('\r\n')), [
+    { date:'2024-12-31', time:'08:09:00', merchant:'Test Café', type:'debit', amount:'1250.50' },
+    { date:'2025-01-01', time:'00:02:01', valueDate:'2024-12-31', merchant:'', type:'credit', amount:'50' }
+  ])
+})
+
+test('Kotak keeps ambiguous rows for review and rejects unexpected tables and ambiguous headers', () => {
+  const csv = kotak.join('\n')
+  assert.equal(parseStatement(csv.replace('8:09:00','25:09:00'))[0].date,'')
+  assert.equal(parseStatement(csv.replace('DR,"2,000.00"','?,"2,000.00"'))[0].type,'')
+  assert.throws(() => parseStatement(csv+'\n'+kotak[2]), /closing balance/)
+  assert.throws(() => parseStatement('Date,Merchant,Amount,Dr\/Cr,Dr\/Cr\n12/04/24,Shop,10,DR,CR'), /duplicate/)
 })
